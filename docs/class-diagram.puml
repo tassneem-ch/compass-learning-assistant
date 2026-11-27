@@ -1,0 +1,235 @@
+@startuml Compass
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+title Compass - Class Diagram
+
+package "com.compass.domain" {
+
+  class Student {
+    - id : String
+    - name : String
+    - profile : LearningProfile
+    + profile() : LearningProfile
+  }
+
+  class LearningProfile {
+    - records : Map<String, MasteryRecord>
+    + record(String) : MasteryRecord
+    + averageMastery(Collection<String>, Instant, double) : double
+  }
+
+  class MasteryRecord {
+    - mastery : double
+    - confidence : Confidence
+    - lastPracticed : Instant
+    - attempts : int
+    + effectiveMastery(Instant, double) : double
+    + recordPractice(double, Confidence, Instant) : void
+  }
+
+  class Concept {
+    - id : String
+    - name : String
+    - prerequisiteIds : Set<String>
+    + requires(Concept...) : Concept
+  }
+
+  class ConceptGraph {
+    - concepts : Map<String, Concept>
+    + add(Concept) : ConceptGraph
+    + get(String) : Concept
+    + prerequisitesOf(String) : List<Concept>
+    + validateAcyclic() : void
+  }
+
+  class Course {
+    - id : String
+    - title : String
+    - conceptIds : Set<String>
+    + addConcept(Concept) : Course
+    + addResource(LearningResource) : Course
+    + addQuiz(Quiz) : Course
+  }
+
+  class LearningResource <<record>> {
+    + id : String
+    + title : String
+    + type : ResourceType
+    + estimatedMinutes : int
+    + text : String
+    + conceptIds : Set<String>
+  }
+
+  class LearningGoal {
+    - conceptIds : Set<String>
+    - targetMastery : double
+    - deadline : LocalDate
+  }
+
+  class StudySession <<record>> {
+    + startedAt : Instant
+    + minutes : int
+    + conceptIds : Set<String>
+  }
+
+  enum ResourceType {
+    ARTICLE
+    VIDEO
+    EXERCISE
+    DOCUMENTATION
+  }
+
+  enum Confidence {
+    LOW
+    MEDIUM
+    HIGH
+  }
+
+  class CyclicPrerequisiteException
+}
+
+package "com.compass.domain.quiz" {
+
+  abstract class Question {
+    - id : String
+    - prompt : String
+    - conceptId : String
+    - difficulty : int
+    + isCorrect(String) : boolean
+    + correctAnswer() : String
+    + render(int) : String
+  }
+
+  class MultipleChoiceQuestion {
+    - options : List<String>
+    - correctIndex : int
+  }
+
+  class TrueFalseQuestion {
+    - correctValue : boolean
+  }
+
+  class Quiz {
+    - id : String
+    - title : String
+    - questions : List<Question>
+    + grade(Map<String,String>, Confidence, Instant) : QuizAttempt
+    + maxScore() : int
+  }
+
+  class QuizAttempt {
+    - answers : List<Answer>
+    - score : int
+    - maxScore : int
+    - confidence : Confidence
+    - takenAt : Instant
+    + accuracy() : double
+  }
+
+  class Answer <<record>> {
+    + questionId : String
+    + given : String
+    + correct : boolean
+  }
+}
+
+package "com.compass.learning" {
+
+  class MasteryEngine {
+    + apply(Student, QuizAttempt, Instant) : void
+  }
+
+  class ProgressService {
+    + effectiveMastery(Student, String, Instant) : double
+    + isUnlocked(Student, String, Instant) : boolean
+    + isDueForReview(Student, String, Instant) : boolean
+    + courseProgress(Student, Course, Instant) : double
+    + goalProgress(Student, LearningGoal, Instant) : double
+  }
+}
+
+package "com.compass.recommendation" {
+
+  interface RecommendationStrategy {
+    + name() : String
+    + recommend(RecommendationContext) : List<Recommendation>
+  }
+
+  class WeakestConceptStrategy
+  class PrerequisiteGapStrategy
+  class ReviewDueStrategy
+
+  class RecommendationService {
+    + nextSteps(RecommendationContext, int) : List<Recommendation>
+  }
+
+  class RecommendationContext <<record>> {
+    + student : Student
+    + graph : ConceptGraph
+    + goal : LearningGoal
+    + now : Instant
+  }
+
+  class Recommendation <<record>> {
+    + conceptId : String
+    + action : String
+    + priority : double
+    + estimatedMinutes : int
+    + reasons : List<String>
+  }
+}
+
+package "com.compass.ai" {
+
+  interface AIService {
+    + generateQuestions(LearningResource, int) : List<Question>
+    + summarize(LearningResource) : String
+    + coachInsight(Student) : String
+  }
+
+  class SimulatedAIService
+  class OfflineAIService
+
+  class ResilientAIService {
+    - primary : AIService
+    - fallback : AIService
+    - degraded : boolean
+    + isDegraded() : boolean
+  }
+
+  class AIServiceException
+}
+
+Student *-- LearningProfile
+LearningProfile o-- MasteryRecord
+ConceptGraph o-- Concept
+Concept --> Concept : prerequisites >
+Course o-- LearningResource
+Course o-- Quiz
+Course o-- Concept : covers >
+
+Question <|-- MultipleChoiceQuestion
+Question <|-- TrueFalseQuestion
+Quiz o-- Question
+Quiz ..> QuizAttempt : creates >
+QuizAttempt o-- Answer
+QuizAttempt --> Confidence
+MasteryRecord --> Confidence
+
+AIService <|.. SimulatedAIService
+AIService <|.. OfflineAIService
+AIService <|.. ResilientAIService
+ResilientAIService o-- AIService : primary / fallback
+
+RecommendationStrategy <|.. WeakestConceptStrategy
+RecommendationStrategy <|.. PrerequisiteGapStrategy
+RecommendationStrategy <|.. ReviewDueStrategy
+RecommendationService o-- RecommendationStrategy
+RecommendationService ..> Recommendation
+
+MasteryEngine ..> QuizAttempt : reads >
+ProgressService ..> ConceptGraph
+ProgressService ..> Student
+
+@enduml

@@ -2,18 +2,26 @@ package com.compass.cli;
 
 import com.compass.data.DemoWorld;
 import com.compass.domain.Concept;
+import com.compass.domain.Confidence;
 import com.compass.domain.Course;
 import com.compass.domain.LearningGoal;
 import com.compass.domain.LearningResource;
 import com.compass.domain.Student;
+import com.compass.domain.StudySession;
+import com.compass.domain.quiz.Answer;
+import com.compass.domain.quiz.Question;
 import com.compass.domain.quiz.Quiz;
+import com.compass.domain.quiz.QuizAttempt;
+import com.compass.learning.MasteryEngine;
 import com.compass.learning.ProgressService;
 import com.compass.util.TextBar;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Scanner;
@@ -33,6 +41,7 @@ public final class ConsoleApp {
 
     private final DemoWorld world;
     private final ProgressService progress;
+    private final MasteryEngine masteryEngine;
     private final Scanner scanner;
 
     public ConsoleApp(DemoWorld world) {
@@ -42,6 +51,7 @@ public final class ConsoleApp {
     public ConsoleApp(DemoWorld world, Scanner scanner) {
         this.world = Objects.requireNonNull(world, "world");
         this.progress = new ProgressService(world.graph());
+        this.masteryEngine = new MasteryEngine(progress);
         this.scanner = Objects.requireNonNull(scanner, "scanner");
     }
 
@@ -58,8 +68,8 @@ public final class ConsoleApp {
             switch (choice) {
                 case "1" -> printKnowledgeMap();
                 case "2" -> printCourses();
-                case "3" -> notYet(3, "Taking a quiz");
-                case "4" -> notYet(3, "Logging a study session");
+                case "3" -> takeQuiz();
+                case "4" -> logStudySession();
                 case "5" -> notYet(4, "Next-best-step recommendations");
                 case "6" -> notYet(5, "The AI coach");
                 case "7" -> notYet(5, "Simulating an AI outage");
@@ -88,8 +98,8 @@ public final class ConsoleApp {
         System.out.println("----------------------------------------------");
         System.out.println("  1) Knowledge map");
         System.out.println("  2) Courses and resources");
-        System.out.println("  3) Take a quiz                 [phase 3]");
-        System.out.println("  4) Log a study session         [phase 3]");
+        System.out.println("  3) Take a quiz");
+        System.out.println("  4) Log a study session");
         System.out.println("  5) Next best step              [phase 4]");
         System.out.println("  6) Ask the AI coach            [phase 5]");
         System.out.println("  7) Simulate an AI outage       [phase 5]");
@@ -113,6 +123,7 @@ public final class ConsoleApp {
                 + TextBar.percent(progress.unlockThreshold())
                 + " | half-life " + (int) progress.halfLifeDays() + " days");
         System.out.println("READY = known | WEAK = below threshold | NEW = unlocked, not practised | LOCKED = prerequisite missing");
+        System.out.println("FRAGILE = answered correctly but rated confidence LOW");
         System.out.println("A concept you already know stays unlocked even if a prerequisite decays.");
         System.out.println();
 
@@ -196,6 +207,9 @@ public final class ConsoleApp {
         if (due) {
             status += " / review due (was " + TextBar.percent(raw) + ")";
         }
+        if (practiced && student.profile().record(concept.id()).isFragile()) {
+            status += " / FRAGILE";
+        }
 
         return "[" + TextBar.of(effective, BAR_WIDTH) + "] "
                 + String.format("%3s", TextBar.percent(effective)) + "  " + status;
@@ -213,6 +227,206 @@ public final class ConsoleApp {
             return "prerequisite data";
         }
         return String.join(", ", missing) + " >= " + TextBar.percent(progress.unlockThreshold());
+    }
+
+    // ------------------------------------------------------------- practice
+
+    private void takeQuiz() {
+        List<Quiz> quizzes = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        for (Course course : world.courses()) {
+            for (Quiz quiz : course.quizzes()) {
+                quizzes.add(quiz);
+                labels.add(course.title() + " - " + quiz.title());
+            }
+        }
+        if (quizzes.isEmpty()) {
+            System.out.println("No quizzes available.");
+            return;
+        }
+
+        System.out.println("Available quizzes:");
+        for (int i = 0; i < quizzes.size(); i++) {
+            System.out.printf("  %d) %-52s %d questions%n",
+                    i + 1, labels.get(i), quizzes.get(i).questionCount());
+        }
+        int index = askIndex(quizzes.size());
+        if (index < 0) {
+            return;
+        }
+        Quiz quiz = quizzes.get(index);
+
+        System.out.println();
+        System.out.println(quiz.title());
+        System.out.println("------------------------------------------------");
+
+        Map<String, String> answers = new LinkedHashMap<>();
+        int number = 1;
+        for (Question question : quiz.questions()) {
+            System.out.print(question.render(number++));
+            answers.put(question.id(), ask("  your answer> "));
+        }
+        Confidence confidence = askConfidence();
+
+        Instant now = world.clock().instant();
+        Student student = world.student();
+
+        Map<String, Double> beforeMastery = new LinkedHashMap<>();
+        for (Question question : quiz.questions()) {
+            beforeMastery.putIfAbsent(question.conceptId(),
+                    progress.effectiveMastery(student, question.conceptId(), now));
+        }
+        Set<String> lockedBefore = lockedConcepts(now);
+
+        QuizAttempt attempt = quiz.grade(answers, confidence, now);
+        masteryEngine.apply(student, attempt, now);
+
+        System.out.println();
+        System.out.println("RESULT: " + attempt.score() + "/" + attempt.maxScore()
+                + "  (" + TextBar.percent(attempt.accuracy()) + ")"
+                + "   confidence: " + confidence);
+        int questionNumber = 1;
+        Map<String, String> givenByQuestion = new LinkedHashMap<>();
+        for (Answer answer : attempt.answers()) {
+            givenByQuestion.put(answer.questionId(), answer.given());
+        }
+        for (Question question : quiz.questions()) {
+            boolean correct = attempt.isCorrect(question.id());
+            String given = givenByQuestion.getOrDefault(question.id(), "");
+            System.out.println("  " + (correct ? "[ok]   " : "[wrong]")
+                    + " Q" + questionNumber
+                    + "  you: " + (given.isEmpty() ? "-" : given)
+                    + "   correct: " + question.correctAnswer());
+            questionNumber++;
+        }
+
+        System.out.println();
+        System.out.println("Mastery changes:");
+        for (Map.Entry<String, Double> entry : beforeMastery.entrySet()) {
+            String conceptId = entry.getKey();
+            double after = progress.effectiveMastery(student, conceptId, now);
+            System.out.printf("  %-22s %s -> %s%n",
+                    world.graph().get(conceptId).name(),
+                    TextBar.percent(entry.getValue()),
+                    TextBar.percent(after));
+        }
+
+        List<String> unlocked = newlyUnlocked(lockedBefore, now);
+        if (!unlocked.isEmpty()) {
+            System.out.println("Unlocked: " + String.join(", ", unlocked));
+        }
+
+        for (Map.Entry<String, Double> entry : beforeMastery.entrySet()) {
+            if (student.profile().record(entry.getKey()).isFragile()) {
+                System.out.println("FRAGILE: " + world.graph().get(entry.getKey()).name()
+                        + " - right answer, low confidence. Review it soon.");
+            }
+        }
+
+        System.out.println();
+        System.out.println("Press 1 to see the updated knowledge map.");
+    }
+
+    private void logStudySession() {
+        List<Concept> concepts = new ArrayList<>(world.graph().all());
+        System.out.println("Which concept did you study?");
+        for (int i = 0; i < concepts.size(); i++) {
+            System.out.printf("  %d) %s%n", i + 1, concepts.get(i).name());
+        }
+        int index = askIndex(concepts.size());
+        if (index < 0) {
+            return;
+        }
+        Concept concept = concepts.get(index);
+        int minutes = askMinutes();
+
+        Instant now = world.clock().instant();
+        double before = progress.effectiveMastery(world.student(), concept.id(), now);
+
+        StudySession session = new StudySession(now, minutes, Set.of(concept.id()));
+        masteryEngine.applyStudySession(world.student(), session);
+
+        double after = progress.effectiveMastery(world.student(), concept.id(), now);
+
+        System.out.println();
+        System.out.println("Logged " + minutes + " min on " + concept.name() + ".");
+        System.out.printf("  mastery: %s -> %s%n",
+                TextBar.percent(before), TextBar.percent(after));
+        System.out.println("  A session refreshes the decay clock and adds a small gain.");
+        System.out.println("  Quizzes move mastery much more.");
+    }
+
+    private Set<String> lockedConcepts(Instant now) {
+        Set<String> locked = new LinkedHashSet<>();
+        for (Concept concept : world.graph().all()) {
+            if (!progress.isUnlocked(world.student(), concept.id(), now)) {
+                locked.add(concept.id());
+            }
+        }
+        return locked;
+    }
+
+    private List<String> newlyUnlocked(Set<String> lockedBefore, Instant now) {
+        List<String> names = new ArrayList<>();
+        for (String conceptId : lockedBefore) {
+            if (progress.isUnlocked(world.student(), conceptId, now)) {
+                names.add(world.graph().get(conceptId).name());
+            }
+        }
+        return names;
+    }
+
+    private Confidence askConfidence() {
+        String raw = ask("  confidence (LOW / MEDIUM / HIGH) [MEDIUM]> ").toUpperCase(Locale.ROOT);
+        return switch (raw) {
+            case "L", "LOW" -> Confidence.LOW;
+            case "H", "HIGH" -> Confidence.HIGH;
+            default -> Confidence.MEDIUM;
+        };
+    }
+
+    private int askMinutes() {
+        String raw = ask("  minutes [25]> ");
+        if (raw.isEmpty()) {
+            return 25;
+        }
+        try {
+            int minutes = Integer.parseInt(raw);
+            if (minutes < 1 || minutes > 240) {
+                System.out.println("  allowed range is 1-240, using 25.");
+                return 25;
+            }
+            return minutes;
+        } catch (NumberFormatException notANumber) {
+            System.out.println("  not a number, using 25.");
+            return 25;
+        }
+    }
+
+    private int askIndex(int size) {
+        String raw = ask("  choose 1-" + size + " (blank to cancel)> ");
+        if (raw.isEmpty()) {
+            return -1;
+        }
+        try {
+            int choice = Integer.parseInt(raw);
+            if (choice < 1 || choice > size) {
+                System.out.println("  out of range.");
+                return -1;
+            }
+            return choice - 1;
+        } catch (NumberFormatException notANumber) {
+            System.out.println("  not a number.");
+            return -1;
+        }
+    }
+
+    private String ask(String prompt) {
+        System.out.print(prompt);
+        if (!scanner.hasNextLine()) {
+            return "";
+        }
+        return scanner.nextLine().trim();
     }
 
     // --------------------------------------------------------------- courses

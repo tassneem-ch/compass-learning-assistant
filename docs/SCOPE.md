@@ -2,7 +2,7 @@
 
 **Course:** Object-Oriented Programming - Project 1, AI-Powered Personal Learning Assistant
 **Deadline:** 2026-12-01
-**Status:** Phase 2 complete (walking skeleton runs)
+**Status:** Phase 3 complete (quizzes and study sessions update the map; 51 tests green)
 
 ---
 
@@ -103,10 +103,18 @@ and generated questions are deterministic in tests.
 ```
 correct answer:   m' = m + 0.30 * difficulty * (1 - m)
 wrong answer:     m' = m - 0.35 * difficulty * m
-effective:        m_eff = m * exp(-daysSincePractice / 21)
+study session:    m' = min(1, m_eff + 0.10 * min(1, minutes / 30))
+effective:        m_eff = m * 0.5^(daysSincePractice / 21)
 priority:         (1 - m_eff) * goalWeight + unlockBonus + overdueBonus
 goal progress:    mean over concepts of min(1, m_eff / target)
 ```
+
+Quizzes start from the **effective** (decayed) mastery, not the stored peak: a
+concept that decayed from 63% to 48% is updated from 48%, which is what the
+student actually remembers. A correct answer given with LOW confidence is
+marked **fragile** - right answer, shaky knowledge - and is the first thing to
+review. A study session refreshes the decay clock and adds a small capped gain,
+because reading is not the same as being tested.
 
 Tests assert bounds and direction (stays in `[0,1]`, correct rises, wrong
 falls, decay falls), plus one table-driven test with fixed inputs.
@@ -120,18 +128,18 @@ decayed.
 
 ## 5. Build order
 
-| # | Phase | Exit criteria |
-|---|-------|---------------|
-| 0 | Freeze scope | this document |
-| 1 | Domain + UML | diagram answers "what owns what" |
-| 2 | Walking skeleton | app compiles, runs, prints the map |
-| 3 | Core mechanics | a quiz changes the map correctly |
-| 4 | Intelligence | next-best-step is believable and explains itself |
-| 5 | AI layer | outage scenario works on demand |
-| 6 | CLI polish | output looks intentional |
-| 7 | Tests | quiz, progress, recommendation areas covered |
-| 8 | UML + report | every rubric line has evidence |
-| 9 | Rehearse | three scenarios run cold, no notes |
+| # | Phase | Exit criteria | Status |
+|---|-------|---------------|--------|
+| 0 | Freeze scope | this document | done |
+| 1 | Domain + UML | diagram answers "what owns what" | done |
+| 2 | Walking skeleton | app compiles, runs, prints the map | done |
+| 3 | Core mechanics | a quiz changes the map correctly | done |
+| 4 | Intelligence | next-best-step is believable and explains itself | next |
+| 5 | AI layer | outage scenario works on demand | planned |
+| 6 | CLI polish | output looks intentional | planned |
+| 7 | Tests | quiz, progress, recommendation areas covered | core done (51) |
+| 8 | UML + report | every rubric line has evidence | planned |
+| 9 | Rehearse | three scenarios run cold, no notes | planned |
 
 ---
 

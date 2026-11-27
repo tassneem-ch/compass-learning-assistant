@@ -18,6 +18,7 @@ public final class MasteryRecord {
     private Confidence confidence;
     private Instant lastPracticed;
     private int attempts;
+    private boolean fragile;
 
     public MasteryRecord(double mastery, Confidence confidence, Instant lastPracticed, int attempts) {
         this.mastery = clamp(mastery);
@@ -51,19 +52,35 @@ public final class MasteryRecord {
         return lastPracticed != null;
     }
 
+    /**
+     * True when the last attempt was correct but the student felt unsure.
+     * Fragile knowledge is the first thing to review.
+     */
+    public boolean isFragile() {
+        return fragile;
+    }
+
     /** Records a new practice event and bumps the attempt counter. */
     public void recordPractice(double newMastery, Confidence newConfidence, Instant at) {
+        recordPractice(newMastery, newConfidence, at, false);
+    }
+
+    /** Records a new practice event, including whether the knowledge is fragile. */
+    public void recordPractice(double newMastery, Confidence newConfidence, Instant at, boolean fragile) {
         this.mastery = clamp(newMastery);
         this.confidence = Objects.requireNonNull(newConfidence, "confidence");
         this.lastPracticed = Objects.requireNonNull(at, "at");
         this.attempts++;
+        this.fragile = fragile;
     }
 
     /**
      * Mastery after forgetting.
      *
-     * <p>Exponential decay with a configurable half-life. A record that has
-     * never been practiced has an effective mastery of zero.</p>
+     * <p>True half-life decay: after {@code halfLifeDays} the effective
+     * mastery is exactly half of the stored value, after two half-lives a
+     * quarter, and so on. A record that has never been practiced has an
+     * effective mastery of zero.</p>
      */
     public double effectiveMastery(Instant now, double halfLifeDays) {
         Objects.requireNonNull(now, "now");
@@ -77,7 +94,7 @@ public final class MasteryRecord {
         if (days <= 0) {
             return mastery;
         }
-        return mastery * Math.exp(-days / halfLifeDays);
+        return mastery * Math.pow(0.5, days / halfLifeDays);
     }
 
     private static double clamp(double value) {

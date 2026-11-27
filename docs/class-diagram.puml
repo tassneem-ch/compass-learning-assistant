@@ -24,8 +24,10 @@ package "com.compass.domain" {
     - confidence : Confidence
     - lastPracticed : Instant
     - attempts : int
+    - fragile : boolean
     + effectiveMastery(Instant, double) : double
-    + recordPractice(double, Confidence, Instant) : void
+    + recordPractice(double, Confidence, Instant, boolean) : void
+    + isFragile() : boolean
   }
 
   class Concept {
@@ -137,7 +139,9 @@ package "com.compass.domain.quiz" {
 package "com.compass.learning" {
 
   class MasteryEngine {
+    - progress : ProgressService
     + apply(Student, QuizAttempt, Instant) : void
+    + applyStudySession(Student, StudySession) : void
   }
 
   class ProgressService {
@@ -229,6 +233,8 @@ RecommendationService o-- RecommendationStrategy
 RecommendationService ..> Recommendation
 
 MasteryEngine ..> QuizAttempt : reads >
+MasteryEngine ..> ProgressService
+MasteryEngine ..> StudySession
 ProgressService ..> ConceptGraph
 ProgressService ..> Student
 

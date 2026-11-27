@@ -29,6 +29,16 @@ javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src\main\java\*.java).FullN
 java -cp out com.compass.App
 ```
 
+## Tests
+
+```powershell
+.\scripts\test.ps1
+```
+
+Uses the vendored JUnit 5 console launcher in `lib/` (no Maven, no network).
+51 tests cover scoring, mastery bounds, decay, unlock boundaries, study
+sessions, recommendation ordering and AI fallback.
+
 ## Current status
 
 | Phase | Scope | Status |
@@ -36,11 +46,11 @@ java -cp out com.compass.App
 | 0 | Frozen scope | done |
 | 1 | Domain model + UML | done |
 | 2 | Walking skeleton (runs, prints the knowledge map) | done |
-| 3 | Quiz flow, mastery updates, study sessions | next |
-| 4 | Recommendation strategies + receipts + what-if | planned |
+| 3 | Quiz flow, mastery updates, study sessions | done |
+| 4 | Recommendation strategies + receipts + what-if | next |
 | 5 | AI service, offline fallback, outage demo | planned |
 | 6 | CLI polish + sample data | planned |
-| 7 | JUnit tests | planned |
+| 7 | JUnit tests | core done (51 tests) |
 | 8 | Report + final UML | planned |
 
 ## Layout
@@ -48,7 +58,7 @@ java -cp out com.compass.App
 ```
 src/main/java/com/compass/
   App.java                 entry point
-  cli/ConsoleApp.java      menu + rendering
+  cli/ConsoleApp.java      menu + rendering + quiz/session flow
   data/                    sample data and the demo world
   domain/                  entities and the concept graph
   domain/quiz/             question hierarchy, quiz, attempt
@@ -56,8 +66,10 @@ src/main/java/com/compass/
   recommendation/          strategy interface + implementations
   ai/                      AI abstraction, simulated + offline + resilient
   util/                    small helpers
+src/test/java/com/compass/ JUnit 5 tests
+lib/                       JUnit console launcher (vendored)
 docs/                      scope document and PlantUML diagram
-scripts/                   build and run scripts
+scripts/                   build, run and test scripts
 ```
 
 ## Demo data

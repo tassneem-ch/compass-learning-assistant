@@ -62,7 +62,7 @@ public final class SampleData {
         student.profile().record("sql-basics")
                 .recordPractice(0.82, Confidence.HIGH, now.minus(2, ChronoUnit.DAYS));
         student.profile().record("sql-joins")
-                .recordPractice(0.63, Confidence.LOW, now.minus(6, ChronoUnit.DAYS));
+                .recordPractice(0.63, Confidence.LOW, now.minus(8, ChronoUnit.DAYS));
         student.profile().record("indexing")
                 .recordPractice(0.34, Confidence.LOW, now.minus(12, ChronoUnit.DAYS));
         student.profile().record("java-collections")

@@ -41,6 +41,33 @@ class RecommendationServiceTest {
     }
 
     @Test
+    void mergesTwoStrategiesThatPointAtTheSameConcept() {
+        RecommendationStrategy strong = withReason("c1", 0.9, ReasonKind.MASTERY, "strong reason");
+        RecommendationStrategy weak = withReason("c1", 0.2, ReasonKind.DECAY, "decay reason");
+
+        List<Recommendation> result = new RecommendationService(List.of(strong, weak))
+                .nextSteps(context(), 5);
+
+        assertEquals(1, result.size());
+        assertEquals(0.9, result.get(0).priority(), 1e-9);
+        assertEquals(2, result.get(0).reasons().size());
+        assertEquals("strong reason", result.get(0).reasons().get(0).text());
+        assertEquals("decay reason", result.get(0).reasons().get(1).text());
+    }
+
+    @Test
+    void doesNotRepeatTheSameKindOfReason() {
+        RecommendationStrategy first = withReason("c1", 0.9, ReasonKind.MASTERY, "mastery A");
+        RecommendationStrategy second = withReason("c1", 0.5, ReasonKind.MASTERY, "mastery B");
+
+        List<Recommendation> result = new RecommendationService(List.of(first, second))
+                .nextSteps(context(), 5);
+
+        assertEquals(1, result.get(0).reasons().size());
+        assertEquals("mastery A", result.get(0).reasons().get(0).text());
+    }
+
+    @Test
     void aStrategyThatFindsNothingIsHarmless() {
         RecommendationStrategy empty = new RecommendationStrategy() {
             @Override
@@ -75,6 +102,11 @@ class RecommendationServiceTest {
     }
 
     private static RecommendationStrategy fixed(String conceptId, double priority) {
+        return withReason(conceptId, priority, ReasonKind.OTHER, "test reason");
+    }
+
+    private static RecommendationStrategy withReason(String conceptId, double priority,
+                                                     ReasonKind kind, String text) {
         return new RecommendationStrategy() {
             @Override
             public String name() {
@@ -85,7 +117,7 @@ class RecommendationServiceTest {
             public List<Recommendation> recommend(RecommendationContext context) {
                 return List.of(new Recommendation(
                         conceptId, "Concept " + conceptId, "Practice", priority, 20,
-                        List.of("test reason")));
+                        List.of(new Reason(kind, text))));
             }
         };
     }

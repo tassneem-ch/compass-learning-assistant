@@ -15,7 +15,7 @@ public record Recommendation(
         String action,
         double priority,
         int estimatedMinutes,
-        List<String> reasons) {
+        List<Reason> reasons) {
 
     public Recommendation {
         if (conceptId == null || conceptId.isBlank()) {

@@ -115,6 +115,16 @@ public final class MasteryEngine {
         }
     }
 
+    /** The gain formula, exposed for what-if projections and tests. */
+    public static double masteryAfterCorrectAnswer(double mastery, int difficulty) {
+        return gain(mastery, difficulty);
+    }
+
+    /** The loss formula, exposed for what-if projections and tests. */
+    public static double masteryAfterWrongAnswer(double mastery, int difficulty) {
+        return lose(mastery, difficulty);
+    }
+
     private static double gain(double mastery, int difficulty) {
         return clamp(mastery + GAIN * difficulty * (1.0 - mastery));
     }

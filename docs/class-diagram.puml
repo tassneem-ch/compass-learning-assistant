@@ -148,6 +148,8 @@ package "com.compass.learning" {
     + effectiveMastery(Student, String, Instant) : double
     + isUnlocked(Student, String, Instant) : boolean
     + isDueForReview(Student, String, Instant) : boolean
+    + daysSincePractice(Student, String, Instant) : long
+    + conceptsUnlockedBy(Student, String, double, Instant) : List<Concept>
     + courseProgress(Student, Course, Instant) : double
     + goalProgress(Student, LearningGoal, Instant) : double
   }
@@ -177,10 +179,37 @@ package "com.compass.recommendation" {
 
   class Recommendation <<record>> {
     + conceptId : String
+    + conceptName : String
     + action : String
     + priority : double
     + estimatedMinutes : int
-    + reasons : List<String>
+    + reasons : List<Reason>
+  }
+
+  class Reason <<record>> {
+    + kind : ReasonKind
+    + text : String
+  }
+
+  enum ReasonKind {
+    MASTERY
+    DECAY
+    GOAL
+    BLOCKING
+    NEW
+    OTHER
+  }
+
+  class Projection <<record>> {
+    + before : double
+    + after : double
+    + difficulty : int
+    + unlockedConcepts : List<String>
+    + delta() : double
+  }
+
+  class WhatIfProjector {
+    + projectCorrectAnswer(Student, String, int, Instant) : Projection
   }
 }
 
@@ -231,6 +260,11 @@ RecommendationStrategy <|.. PrerequisiteGapStrategy
 RecommendationStrategy <|.. ReviewDueStrategy
 RecommendationService o-- RecommendationStrategy
 RecommendationService ..> Recommendation
+Recommendation o-- Reason
+Reason --> ReasonKind
+WhatIfProjector ..> Projection
+WhatIfProjector ..> ProgressService
+WhatIfProjector ..> MasteryEngine
 
 MasteryEngine ..> QuizAttempt : reads >
 MasteryEngine ..> ProgressService

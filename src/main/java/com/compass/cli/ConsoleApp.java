@@ -14,6 +14,12 @@ import com.compass.domain.quiz.Quiz;
 import com.compass.domain.quiz.QuizAttempt;
 import com.compass.learning.MasteryEngine;
 import com.compass.learning.ProgressService;
+import com.compass.recommendation.Projection;
+import com.compass.recommendation.Reason;
+import com.compass.recommendation.Recommendation;
+import com.compass.recommendation.RecommendationContext;
+import com.compass.recommendation.RecommendationService;
+import com.compass.recommendation.WhatIfProjector;
 import com.compass.util.TextBar;
 
 import java.time.Instant;
@@ -42,6 +48,7 @@ public final class ConsoleApp {
     private final DemoWorld world;
     private final ProgressService progress;
     private final MasteryEngine masteryEngine;
+    private final WhatIfProjector projector;
     private final Scanner scanner;
 
     public ConsoleApp(DemoWorld world) {
@@ -52,6 +59,7 @@ public final class ConsoleApp {
         this.world = Objects.requireNonNull(world, "world");
         this.progress = new ProgressService(world.graph());
         this.masteryEngine = new MasteryEngine(progress);
+        this.projector = new WhatIfProjector(progress, world.graph());
         this.scanner = Objects.requireNonNull(scanner, "scanner");
     }
 
@@ -70,7 +78,7 @@ public final class ConsoleApp {
                 case "2" -> printCourses();
                 case "3" -> takeQuiz();
                 case "4" -> logStudySession();
-                case "5" -> notYet(4, "Next-best-step recommendations");
+                case "5" -> nextBestStep();
                 case "6" -> notYet(5, "The AI coach");
                 case "7" -> notYet(5, "Simulating an AI outage");
                 case "0" -> {
@@ -100,7 +108,7 @@ public final class ConsoleApp {
         System.out.println("  2) Courses and resources");
         System.out.println("  3) Take a quiz");
         System.out.println("  4) Log a study session");
-        System.out.println("  5) Next best step              [phase 4]");
+        System.out.println("  5) Next best step");
         System.out.println("  6) Ask the AI coach            [phase 5]");
         System.out.println("  7) Simulate an AI outage       [phase 5]");
         System.out.println("  0) Exit");
@@ -227,6 +235,52 @@ public final class ConsoleApp {
             return "prerequisite data";
         }
         return String.join(", ", missing) + " >= " + TextBar.percent(progress.unlockThreshold());
+    }
+
+    // --------------------------------------------------------- next best step
+
+    private void nextBestStep() {
+        Instant now = world.clock().instant();
+        RecommendationContext context = new RecommendationContext(
+                world.student(), world.graph(), world.goal(), now);
+
+        List<Recommendation> recommendations =
+                RecommendationService.withDefaults().nextSteps(context, 3);
+
+        System.out.println("NEXT BEST STEP");
+        System.out.println("------------------------------------------------");
+        if (recommendations.isEmpty()) {
+            System.out.println("Nothing urgent. Pick any unlocked concept and start a session.");
+            return;
+        }
+
+        int rank = 1;
+        for (Recommendation recommendation : recommendations) {
+            System.out.println(rank + ") " + recommendation.action()
+                    + " \"" + recommendation.conceptName() + "\""
+                    + "  (~" + recommendation.estimatedMinutes() + " min)");
+            System.out.println("   why:");
+            for (Reason reason : recommendation.reasons()) {
+                System.out.println("     - " + reason.text());
+            }
+
+            Projection projection = projector.projectCorrectAnswer(
+                    world.student(), recommendation.conceptId(), 2, now);
+            String unlockNote = projection.unlockedConcepts().isEmpty()
+                    ? ""
+                    : ", unlocks " + String.join(", ", projection.unlockedConcepts());
+            System.out.printf("   if you answer one medium question correctly:%n"
+                            + "     %s -> %s (%+d)%s%n",
+                    TextBar.percent(projection.before()),
+                    TextBar.percent(projection.after()),
+                    (long) Math.round(projection.delta() * 100),
+                    unlockNote);
+            System.out.println();
+            rank++;
+        }
+
+        System.out.println("Projection uses one correct medium-difficulty question.");
+        System.out.println("Press 1 to see the map, 3 to take a quiz, 4 to log a session.");
     }
 
     // ------------------------------------------------------------- practice

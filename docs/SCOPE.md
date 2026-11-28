@@ -2,7 +2,7 @@
 
 **Course:** Object-Oriented Programming - Project 1, AI-Powered Personal Learning Assistant
 **Deadline:** 2026-12-01
-**Status:** Phase 3 complete (quizzes and study sessions update the map; 51 tests green)
+**Status:** Phase 4 complete (recommendation receipts and what-if projection; 66 tests green)
 
 ---
 
@@ -88,6 +88,9 @@ embeddings, no XP/level economy. These add risk without adding rubric points.
 | `RecommendationStrategy` | rank candidate next steps | strategy pattern |
 | `RecommendationService` | combine strategies, limit results | composition |
 | `Recommendation` | action, priority, reasons | explainability |
+| `Reason` / `ReasonKind` | one tagged fact behind a recommendation | value objects, dedupe key |
+| `WhatIfProjector` | simulate one correct answer without mutating state | pure service, reuse |
+| `Projection` | before/after mastery plus what would unlock | immutable result |
 | `AIService` | question generation, summary, coaching | interface |
 | `SimulatedAIService` | deterministic template/keyword "AI" | polymorphism |
 | `OfflineAIService` | curated fallback bank | graceful degradation |
@@ -105,7 +108,7 @@ correct answer:   m' = m + 0.30 * difficulty * (1 - m)
 wrong answer:     m' = m - 0.35 * difficulty * m
 study session:    m' = min(1, m_eff + 0.10 * min(1, minutes / 30))
 effective:        m_eff = m * 0.5^(daysSincePractice / 21)
-priority:         (1 - m_eff) * goalWeight + unlockBonus + overdueBonus
+priority:         (1 - m_eff) * weight + goalBonus + unlockBonus + overdueBonus
 goal progress:    mean over concepts of min(1, m_eff / target)
 ```
 
@@ -124,6 +127,16 @@ the threshold, or when every prerequisite is. The first clause prevents a
 regression where a well-known concept becomes "locked" because a prerequisite
 decayed.
 
+**Recommendation receipts.** Three strategies run independently - weakest
+concept, prerequisite gap, and review due - and the service merges candidates
+per concept. The stronger priority and action win, the shorter estimate wins,
+and reasons are merged by `ReasonKind`, so the printed receipt states each fact
+once. A never-practised concept is weighted lower than one the student has
+already tried and is still weak at; otherwise a brand-new concept would outrank
+a goal-blocking prerequisite. The what-if projection reuses the same
+`MasteryEngine` formula and never mutates the student, so the promise and the
+real update cannot drift apart.
+
 ---
 
 ## 5. Build order
@@ -134,10 +147,10 @@ decayed.
 | 1 | Domain + UML | diagram answers "what owns what" | done |
 | 2 | Walking skeleton | app compiles, runs, prints the map | done |
 | 3 | Core mechanics | a quiz changes the map correctly | done |
-| 4 | Intelligence | next-best-step is believable and explains itself | next |
-| 5 | AI layer | outage scenario works on demand | planned |
+| 4 | Intelligence | next-best-step is believable and explains itself | done |
+| 5 | AI layer | outage scenario works on demand | next |
 | 6 | CLI polish | output looks intentional | planned |
-| 7 | Tests | quiz, progress, recommendation areas covered | core done (51) |
+| 7 | Tests | quiz, progress, recommendation areas covered | core done (66) |
 | 8 | UML + report | every rubric line has evidence | planned |
 | 9 | Rehearse | three scenarios run cold, no notes | planned |
 

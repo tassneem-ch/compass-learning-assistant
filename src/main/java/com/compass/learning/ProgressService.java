@@ -9,6 +9,8 @@ import com.compass.domain.Student;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -115,5 +117,46 @@ public final class ProgressService {
             return -1;
         }
         return Duration.between(record.lastPracticed(), now).toDays();
+    }
+
+    /**
+     * Concepts that would become available if {@code conceptId} reached
+     * {@code projectedMastery}.
+     *
+     * <p>Only direct dependents are returned: a deeper concept still needs its
+     * own prerequisite chain, and pretending otherwise would over-promise in
+     * the receipt.</p>
+     */
+    public List<Concept> conceptsUnlockedBy(Student student, String conceptId,
+                                            double projectedMastery, Instant now) {
+        Objects.requireNonNull(student, "student");
+        Objects.requireNonNull(now, "now");
+        if (!graph.contains(conceptId)) {
+            throw new IllegalArgumentException("Unknown concept: " + conceptId);
+        }
+
+        List<Concept> unlocked = new ArrayList<>();
+        for (Concept concept : graph.all()) {
+            if (!concept.prerequisiteIds().contains(conceptId)) {
+                continue;
+            }
+            if (isUnlocked(student, concept.id(), now)) {
+                continue;
+            }
+            boolean allPrerequisitesMet = true;
+            for (Concept prerequisite : graph.prerequisitesOf(concept.id())) {
+                double mastery = prerequisite.id().equals(conceptId)
+                        ? projectedMastery
+                        : effectiveMastery(student, prerequisite.id(), now);
+                if (mastery < unlockThreshold) {
+                    allPrerequisitesMet = false;
+                    break;
+                }
+            }
+            if (allPrerequisitesMet) {
+                unlocked.add(concept);
+            }
+        }
+        return unlocked;
     }
 }

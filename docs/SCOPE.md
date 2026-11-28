@@ -2,7 +2,7 @@
 
 **Course:** Object-Oriented Programming - Project 1, AI-Powered Personal Learning Assistant
 **Deadline:** 2026-12-01
-**Status:** Phase 5 complete (simulated AI, offline fallback, outage demo; 89 tests green)
+**Status:** Complete - Phases 0-8 done, 89 tests green; Phase 9 is rehearsal only
 
 ---
 

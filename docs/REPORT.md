@@ -80,8 +80,9 @@ are covered by table-driven tests with fixed inputs.
 ## 3. Object-oriented design
 
 The UML class diagram in `docs/class-diagram.png` (source:
-`docs/class-diagram.puml`) matches the final code and is organised into six
-packages: `domain`, `domain.quiz`, `learning`, `recommendation`, `ai` and `cli`.
+`docs/class-diagram.puml`) matches the final code and is organised into eight
+packages: `domain`, `domain.quiz`, `learning`, `recommendation`, `ai`, `data`,
+`cli` and `util`, with `App` as the entry point.
 
 ### Encapsulation
 

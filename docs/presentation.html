@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compass - Defense Presentation</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --line:#334155;
+    --fg:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --accent2:#a78bfa; --ok:#4ade80;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:16px/1.5 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+    overflow:hidden;
+  }
+  .slide{
+    display:none; height:100vh; padding:5vh 7vw;
+    flex-direction:column; justify-content:center;
+    overflow-x:hidden; overflow-y:auto;
+  }
+  .slide.active{display:flex}
+  h1{font-size:3.2rem;margin:0 0 .3em;letter-spacing:-.02em}
+  h2{font-size:2.3rem;margin:0 0 .6em;letter-spacing:-.02em}
+  h2 .num{color:var(--accent);font-weight:600;margin-right:.4em}
+  p{font-size:1.25rem;max-width:60ch}
+  .lead{font-size:1.5rem;color:var(--muted)}
+  .accent{color:var(--accent)}
+  .ok{color:var(--ok)}
+  .muted{color:var(--muted)}
+  .small{font-size:1rem}
+  .grid{display:grid;gap:1.1rem;width:100%}
+  .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:1rem 1.1rem; min-width:0;
+  }
+  .card h3{margin:0 0 .5em;font-size:1.15rem;color:var(--accent)}
+  .card p{font-size:1rem;margin:0;color:var(--muted)}
+  pre{
+    background:#020617; border:1px solid var(--line); border-radius:10px;
+    padding:.7rem .9rem; font:14px/1.45 Consolas,"Cascadia Mono",monospace;
+    overflow:auto; margin:.5rem 0 0; color:#cbd5e1;
+  }
+  code{font-family:Consolas,"Cascadia Mono",monospace;color:#e2e8f0}
+  table{border-collapse:collapse;width:100%;font-size:1.05rem}
+  th,td{border-bottom:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+  th{color:var(--accent);font-size:.95rem;text-transform:uppercase;letter-spacing:.05em}
+  ul{font-size:1.15rem;line-height:1.55;max-width:62ch}
+  .keys{
+    display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0;
+  }
+  .key{
+    background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;
+    border-radius:8px;padding:.35rem .7rem;font:600 1.05rem Consolas,monospace;
+  }
+  .badge{
+    display:inline-block;background:rgba(56,189,248,.15);color:var(--accent);
+    border:1px solid rgba(56,189,248,.4);border-radius:999px;
+    padding:.15rem .7rem;font-size:.9rem;margin-bottom:.9rem;
+  }
+  .badge.req{background:rgba(167,139,250,.15);color:var(--accent2);border-color:rgba(167,139,250,.4)}
+  .foot{
+    position:fixed;right:1.2rem;bottom:.9rem;font-size:.9rem;color:var(--muted);
+    letter-spacing:.05em;
+  }
+  .bar{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);transition:width .25s}
+  #notes{
+    position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;
+    background:#020617;border-top:2px solid var(--accent);padding:1rem 7vw;
+    display:none;font-size:1.02rem;line-height:1.55;color:#cbd5e1;
+  }
+  #notes.show{display:block}
+  #notes strong{color:var(--accent)}
+  .hint{
+    position:fixed;left:1.2rem;bottom:.9rem;font-size:.85rem;color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide active">
+  <div class="badge">Project 1 - AI-Powered Personal Learning Assistant</div>
+  <h1>Compass</h1>
+  <p class="lead">A concept-map study coach that tells you<br>
+  <span class="accent">what you actually still know</span> and
+  <span class="accent">what to do next</span>.</p>
+  <p class="small muted">Object-Oriented Programming - Team defense - December 2026</p>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2><span class="num">1</span>The one idea</h2>
+  <p class="lead">A prerequisite graph of concepts, each with mastery that grows
+  with practice and <span class="accent">decays with time</span>. Every feature
+  is derived from it.</p>
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card"><h3>Progress</h3><p>average effective mastery over a course or goal</p></div>
+    <div class="card"><h3>Unlock</h3><p>every prerequisite above the threshold</p></div>
+    <div class="card"><h3>Spaced review</h3><p>decay since the last practice</p></div>
+    <div class="card"><h3>Recommendation</h3><p>lowest mastery, weighted by what it unlocks</p></div>
+    <div class="card"><h3>What-if</h3><p>one simulated correct answer</p></div>
+    <div class="card"><h3>Explainability</h3><p>the reasons <em>are</em> the model's own fields</p></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2><span class="num">2</span>Architecture and UML</h2>
+  <div class="grid g3">
+    <div class="card"><h3>domain</h3><p>Student, Course, resources, goal, concept graph - state and invariants</p></div>
+    <div class="card"><h3>learning</h3><p>MasteryEngine updates, ProgressService queries - the formulas</p></div>
+    <div class="card"><h3>recommendation</h3><p>ranking strategies, merged receipts, what-if projection</p></div>
+    <div class="card"><h3>ai</h3><p>one interface, four implementations, two decorators</p></div>
+    <div class="card"><h3>cli</h3><p>formats and delegates - holds no rules</p></div>
+    <div class="card"><h3>data / util</h3><p>seeded sample world, small rendering helpers</p></div>
+  </div>
+  <p class="small muted" style="margin-top:1rem">Generated from
+  <code>docs/class-diagram.puml</code> and regenerated after every structural change.</p>
+</section>
+
+<!-- 3b -->
+<section class="slide">
+  <h2><span class="num">2</span>UML class diagram</h2>
+  <div style="display:flex;justify-content:center;align-items:center;flex:1;min-height:0">
+    <img src="class-diagram.png" alt="Compass UML class diagram"
+         style="max-width:100%;max-height:62vh;border:1px solid var(--line);border-radius:10px;background:#fff;padding:.4rem">
+  </div>
+  <p class="small muted" style="text-align:center;margin-top:.6rem">
+  Domain on the left &middot; learning and recommendation in the middle &middot;
+  the <code>AIService</code> abstraction on the right</p>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2><span class="num">3</span>Encapsulation &amp; abstraction</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Encapsulation - no public fields</h3>
+      <pre>private final Map&lt;String, MasteryRecord&gt; records;
+
+public Map&lt;String, MasteryRecord&gt; records() {
+    return Collections.unmodifiableMap(records);
+}</pre>
+      <p style="margin-top:.7rem"><code>MasteryRecord</code> clamps to <code>[0,1]</code> on
+      every write; <code>Student</code> has no setters.</p>
+    </div>
+    <div class="card">
+      <h3>Abstraction - one contract</h3>
+      <pre>public abstract boolean isCorrect(String answer);
+public abstract String correctAnswer();
+public abstract String render(int number);</pre>
+      <p style="margin-top:.7rem"><code>Quiz</code> grades without ever knowing
+      which kind of question it holds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2><span class="num">4</span>Inheritance, interfaces, polymorphism</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Inheritance - graded through the base type</h3>
+      <pre>Question &lt;|-- MultipleChoiceQuestion
+Question &lt;|-- TrueFalseQuestion</pre>
+      <p style="margin-top:.7rem">Each subclass owns only how an answer is
+      interpreted; identity, prompt, concept and difficulty stay in the base.</p>
+    </div>
+    <div class="card">
+      <h3>Interfaces - 3 strategies, 4 AI providers</h3>
+      <pre>RecommendationStrategy
+  WeakestConcept / PrerequisiteGap / ReviewDue
+
+AIService
+  Simulated / Offline / Resilient / Toggleable</pre>
+      <p style="margin-top:.7rem">The console holds <code>AIService</code>, so it
+      cannot tell which provider answered.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2><span class="num">5</span>Composition and focused classes</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Composition - objects own objects</h3>
+      <pre>Student      *-- LearningProfile
+Course       o-- LearningResource, Quiz
+ResilientAIService o-- AIService (primary / fallback)</pre>
+      <p style="margin-top:.7rem">Wired through constructors with null-checks;
+      no class reaches into another's internals.</p>
+    </div>
+    <div class="card">
+      <h3>Separation of responsibilities</h3>
+      <p style="color:var(--muted)"><code>MasteryEngine</code> updates &middot;
+      <code>ProgressService</code> queries &middot;
+      <code>WhatIfProjector</code> simulates without mutating &middot;
+      <code>ConsoleApp</code> formats.<br><br>
+      Records for immutable values: <code>LearningResource</code>,
+      <code>Recommendation</code>, <code>Reason</code>, <code>Projection</code>.
+      Enums for <code>Confidence</code>, <code>ResourceType</code>,
+      <code>ReasonKind</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2><span class="num">6</span>Demo - map, recommendation, quiz</h2>
+  <div class="keys">
+    <span class="key">1</span><span class="key">5</span>
+    <span class="key">3</span><span class="key">1</span>
+    <span class="key">2</span><span class="key">true</span>
+    <span class="key">1</span><span class="key">high</span>
+    <span class="key">5</span>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>Map</h3><p>SQL Joins <b>48%</b> WEAK / review due<br>Subqueries LOCKED (needs 60%)</p></div>
+    <div class="card"><h3>Receipt</h3><p>Close prerequisite gap &mdash; blocking Subqueries, part of your goal, decayed from 63%<br><span class="accent">48% &rarr; 79%, unlocks Subqueries</span></p></div>
+    <div class="card"><h3>After the quiz</h3><p class="ok">SQL Joins 48% &rarr; 94%<br>Unlocked: Subqueries</p><p>Recommendation changes, because the model changed.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2><span class="num">7</span>Demo - decay and review</h2>
+  <div class="keys"><span class="key">1</span><span class="key">5</span></div>
+  <div class="grid g2">
+    <div class="card"><h3>The map remembers</h3><p>SQL Joins <b>was 63%</b> &rarr; now 48%<br>Indexing <b>was 34%</b> &rarr; now 23%<br>Java Collections <b>was 55%</b> &rarr; now 41%</p></div>
+    <div class="card"><h3>Not a feature - a formula</h3><p>True half-life decay of <b>21 days</b>:<br><code>m &times; 0.5^(days / 21)</code><br><br>Recommendation ranks by <em>relative</em> decay, so a big fall outranks a small one.</p></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2><span class="num">8</span>Demo - AI unavailable <span class="muted" style="font-size:1.1rem">required</span></h2>
+  <div class="keys">
+    <span class="key">7</span><span class="key">6</span><span class="key">2</span>
+    <span class="key">2</span><span class="key">b</span><span class="key">true</span>
+    <span class="key">false</span><span class="key">high</span><span class="key">7</span>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>Outage</h3><p>Menu reads <b>[offline]</b>. The simulated provider throws <code>AIServiceException</code>.</p></div>
+    <div class="card"><h3>Fallback</h3><p><code>ResilientAIService</code> catches it and uses the offline bank:<br><span class="accent">AI OFFLINE - using offline coach</span></p></div>
+    <div class="card"><h3>The lesson continues</h3><p>Three questions still appear, grade and move mastery - same <code>Question</code> objects. Then toggle back: <span class="ok">AI ONLINE</span>.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2><span class="num">9</span>Tests and extensibility</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>89 tests, 13 classes, all green</h3>
+      <pre>[        89 tests found           ]
+[        89 tests successful      ]
+[         0 tests failed          ]</pre>
+      <p style="margin-top:.7rem">Bounds, half-life decay, unlock boundary at
+      exactly the threshold, blank answers wrong but never throwing,
+      recommendation merging, AI fallback.</p>
+    </div>
+    <div class="card">
+      <h3>Reliable because nothing is ambient</h3>
+      <p style="color:var(--muted)"><code>Clock</code> and the random seed are
+      injected, so decay and generated questions are fixed values in tests.</p>
+      <h3 style="margin-top:1rem">Three extension points</h3>
+      <p style="color:var(--muted)">New question type &rarr; extend
+      <code>Question</code>.<br>New strategy &rarr; implement
+      <code>RecommendationStrategy</code>.<br>Real AI &rarr; implement
+      <code>AIService</code>, wrap in <code>ResilientAIService</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2><span class="num">10</span>Deliverables</h2>
+  <div class="grid g2">
+    <div class="card"><h3>What we submit</h3>
+      <p style="color:var(--muted)">UML class diagram (PNG, SVG, PlantUML source)<br>
+      Full Java application - 8 packages<br>
+      89 tests + raw test output<br>
+      Short report with design decisions</p></div>
+    <div class="card"><h3>What we demonstrated</h3>
+      <p style="color:var(--muted)">Weak concept &rarr; practice &rarr; progress<br>
+      Decay &rarr; review due<br>
+      <span class="accent">AI unavailable &rarr; graceful fallback</span></p></div>
+  </div>
+  <p class="lead" style="margin-top:1.4rem">One model &mdash; a prerequisite graph
+  with decaying mastery &mdash; and everything else, including the explanation,
+  is derived from it.</p>
+  <p class="muted">Thank you. Questions?</p>
+</section>
+
+<div class="bar" id="bar"></div>
+<div class="foot" id="foot">1 / 11</div>
+<div class="hint">&larr; &rarr; navigate &middot; N notes &middot; F fullscreen</div>
+<div id="notes"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const notes = [
+    "Good morning. Our project is <strong>Compass</strong>, a study coach that answers the two questions most learning apps cannot: what do you actually still know, and what is the single best thing to do next. Everything Compass does comes from one model - a prerequisite graph of concepts whose mastery grows with practice and decays with time. In ten minutes I will show you that model, how it demonstrates every OOP concept from the brief, and three live scenarios including the AI outage. (0:00-0:40)",
+    "The brief asked for an AI-powered learning assistant. Instead of bolting features on, we built one model and derived everything from it. Progress is average mastery; unlocking is a threshold rule over prerequisites; review is decay since the last practice; the recommendation is lowest effective mastery weighted by what it unlocks; the what-if projection is one simulated practice. Because every number on screen comes from the same model, the app never has to invent a reason - the reasons you will see <em>are</em> the model's own fields. (0:40-1:30)",
+    "Here is the class diagram, generated from PlantUML, and it matches the code - we regenerate it after every structural change. The design is split by responsibility, not by feature: domain owns state, learning owns the formulas, recommendation owns ranking, ai owns the provider abstraction, and cli only formats. Two details to notice: the Question hierarchy, and the AIService interface with four implementations, two of them decorators. (1:30-2:40)",
+    "<strong>Encapsulation.</strong> No field is public. LearningProfile keeps its map private and returns an unmodifiable view; MasteryRecord clamps to [0,1] on every write; Student has no setters. <strong>Abstraction.</strong> Question declares the three things every question must answer and owns the shared identity, prompt, concept and difficulty. (2:40-3:40)",
+    "<strong>Inheritance.</strong> MultipleChoiceQuestion and TrueFalseQuestion extend Question; each implements only the grading hook. <strong>Interfaces and polymorphism.</strong> RecommendationStrategy has three implementations and the service runs whichever list it is handed - adding a fourth is one class and one line. AIService has four; the console holds the interface, so it cannot tell whether an answer came from the simulated provider or the offline bank. (3:40-4:20)",
+    "<strong>Composition.</strong> A student has a profile, a course has resources and quizzes, the resilient AI service has a primary and a fallback - all wired through constructors with null-checks. <strong>Focused classes.</strong> MasteryEngine updates, ProgressService queries, WhatIfProjector simulates without mutating, ConsoleApp only formats. There is no god class. (4:20-5:00)",
+    "Now the live application. This is the knowledge map - the model rendered. SQL Joins at 48%, weak and review due; Subqueries locked because it needs SQL Joins at 60%. Option five gives the recommendation with a receipt: close the prerequisite gap, blocking Subqueries and Query Optimization, part of your goal, decayed from 63% - and a projection to 79% which unlocks Subqueries. I take the joins quiz, answer all three correctly with high confidence: 48% to 94%, Subqueries unlocks. Ask again and the recommendation has changed, because the model changed. (5:00-6:30)",
+    "The second scenario is decay. Three concepts were practised days ago and the map marks them review due: SQL Joins was 63%, now 48%; Indexing was 34%, now 23%. This is not a separate feature - it is the forgetting curve in the model, a 21-day half-life. The recommendation explains the decay in relative terms and the days since practice, so a concept that fell a lot outranks one that barely moved. (6:30-7:20)",
+    "This is the scenario the brief explicitly requires: the AI service must fail gracefully. I switch the outage on - the menu reads offline. I ask for generated practice questions; the simulated provider throws AIServiceException, ResilientAIService catches it and falls back to a hand-written offline bank, and the screen prints AI OFFLINE - using offline coach. Crucially the lesson does not stop: three questions still appear, they grade, and they move mastery exactly like any other quiz, because they are the same Question objects. The console only knows the interface, so the outage required zero changes elsewhere. Switch it back on and the simulated provider answers again. (7:20-8:40)",
+    "Eighty-nine tests across thirteen classes, all green: quiz scoring, mastery bounds, half-life decay, unlock boundaries including the exact threshold, recommendation ordering and merging, the what-if projection, generated questions and the AI fallback. Two things make them reliable - Clock and the random seed are injected - and we assert edge cases deliberately: empty text, non-positive counts, unknown concepts, blank answers that must be wrong but never throw. Extensibility: extend Question, implement RecommendationStrategy, or implement AIService and wrap it in ResilientAIService. Nothing else changes. (8:40-9:30)",
+    "To close: we submit the UML diagram generated from source, the application covering every core requirement, the three required scenarios, eighty-nine tests, and a short report explaining the design and how to add another AI provider or question type. The one idea we would ask you to remember: one model - a prerequisite graph with decaying mastery - and everything else is derived from it, including the explanation. Thank you; we are happy to take questions. (9:30-10:00)"
+  ];
+  let i = 0;
+  const foot = document.getElementById('foot');
+  const bar = document.getElementById('bar');
+  const notesEl = document.getElementById('notes');
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    foot.textContent = (i + 1) + ' / ' + slides.length;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    notesEl.innerHTML = '<strong>Speaker notes</strong> &nbsp; ' + notes[i];
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { show(i + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i - 1); e.preventDefault(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'n') notesEl.classList.toggle('show');
+    else if (e.key.toLowerCase() === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+  show(0);
+</script>
+</body>
+</html>

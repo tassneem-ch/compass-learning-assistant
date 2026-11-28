@@ -7,6 +7,7 @@ recommends the single best next study step and explains why.
 
 > The full design rationale is in `docs/SCOPE.md`.
 > The short report is `docs/REPORT.md`.
+> The defense walkthrough is `docs/DEMO.md`.
 > The UML source is `docs/class-diagram.puml`.
 
 ## Requirements
@@ -55,7 +56,6 @@ questions and AI fallback.
 | 7 | JUnit tests | done (89 tests) |
 | 8 | Report + final UML | done |
 | 9 | Rehearse the three scenarios | next |
-| 8 | Report + final UML | planned |
 
 ## Layout
 
@@ -72,13 +72,13 @@ src/main/java/com/compass/
   util/                    small helpers
 src/test/java/com/compass/ JUnit 5 tests
 lib/                       JUnit console launcher (vendored)
-docs/                      scope, report and PlantUML diagram
+docs/                      scope, report, demo script and PlantUML diagram
 scripts/                   build, run and test scripts
 ```
 
 ## Demo data
 
 Two courses (CS201 Databases, CS210 Java), eight concepts with prerequisites,
-six learning resources, two quizzes, one learning goal, and one student whose
+seven learning resources, two quizzes, one learning goal, and one student whose
 mastery is intentionally uneven so the map shows READY, WEAK, NEW, and LOCKED
 states on first run.

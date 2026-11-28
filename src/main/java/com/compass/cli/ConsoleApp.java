@@ -1,5 +1,9 @@
 package com.compass.cli;
 
+import com.compass.ai.OfflineAIService;
+import com.compass.ai.ResilientAIService;
+import com.compass.ai.SimulatedAIService;
+import com.compass.ai.ToggleableAIService;
 import com.compass.data.DemoWorld;
 import com.compass.domain.Concept;
 import com.compass.domain.Confidence;
@@ -49,6 +53,8 @@ public final class ConsoleApp {
     private final ProgressService progress;
     private final MasteryEngine masteryEngine;
     private final WhatIfProjector projector;
+    private final ToggleableAIService aiProvider;
+    private final ResilientAIService ai;
     private final Scanner scanner;
 
     public ConsoleApp(DemoWorld world) {
@@ -60,6 +66,8 @@ public final class ConsoleApp {
         this.progress = new ProgressService(world.graph());
         this.masteryEngine = new MasteryEngine(progress);
         this.projector = new WhatIfProjector(progress, world.graph());
+        this.aiProvider = new ToggleableAIService(new SimulatedAIService(42L));
+        this.ai = new ResilientAIService(aiProvider, new OfflineAIService());
         this.scanner = Objects.requireNonNull(scanner, "scanner");
     }
 
@@ -79,8 +87,8 @@ public final class ConsoleApp {
                 case "3" -> takeQuiz();
                 case "4" -> logStudySession();
                 case "5" -> nextBestStep();
-                case "6" -> notYet(5, "The AI coach");
-                case "7" -> notYet(5, "Simulating an AI outage");
+                case "6" -> aiCoachMenu();
+                case "7" -> toggleOutage();
                 case "0" -> {
                     System.out.println("Keep learning. Goodbye.");
                     return;
@@ -109,15 +117,122 @@ public final class ConsoleApp {
         System.out.println("  3) Take a quiz");
         System.out.println("  4) Log a study session");
         System.out.println("  5) Next best step");
-        System.out.println("  6) Ask the AI coach            [phase 5]");
-        System.out.println("  7) Simulate an AI outage       [phase 5]");
+        System.out.println("  6) Ask the AI coach");
+        System.out.println("  7) Toggle AI outage           ["
+                + (aiProvider.isAvailable() ? "online" : "offline") + "]");
         System.out.println("  0) Exit");
         System.out.print("> ");
     }
 
-    private void notYet(int phase, String feature) {
-        System.out.println("[phase " + phase + "] " + feature + " is designed but not wired up yet.");
-        System.out.println("          The model and the diagram already include it.");
+    // -------------------------------------------------------------------- AI
+
+    private void aiCoachMenu() {
+        while (true) {
+            System.out.println("AI COACH");
+            System.out.println("------------------------------------------------");
+            System.out.println("  1) Summarize a resource");
+            System.out.println("  2) Generate practice questions");
+            System.out.println("  3) Ask for a coaching tip");
+            System.out.println("  0) Back");
+            System.out.print("> ");
+
+            if (!scanner.hasNextLine()) {
+                return;
+            }
+            String choice = scanner.nextLine().trim();
+            System.out.println();
+            switch (choice) {
+                case "1" -> aiSummary();
+                case "2" -> aiQuestions();
+                case "3" -> aiTip();
+                case "0" -> {
+                    return;
+                }
+                default -> System.out.println("Unknown option: '" + choice + "'. Try 0-3.");
+            }
+            System.out.println();
+        }
+    }
+
+    private void aiSummary() {
+        LearningResource resource = chooseResource();
+        if (resource == null) {
+            return;
+        }
+
+        String summary = ai.summarize(resource);
+        System.out.println("SUMMARY - " + resource.title());
+        System.out.println("------------------------------------------------");
+        System.out.println(summary);
+        printAiStatus();
+    }
+
+    private void aiQuestions() {
+        LearningResource resource = chooseResource();
+        if (resource == null) {
+            return;
+        }
+
+        List<Question> questions = ai.generateQuestions(resource, 3);
+        if (questions.isEmpty()) {
+            System.out.println("The AI could not generate questions for this resource.");
+            printAiStatus();
+            return;
+        }
+
+        Quiz generated = new Quiz("ai-" + resource.id(),
+                "AI practice - " + resource.title(), questions);
+        runQuiz(generated);
+        printAiStatus();
+    }
+
+    private void aiTip() {
+        String tip = ai.coachInsight(world.student());
+        System.out.println("COACHING TIP");
+        System.out.println("------------------------------------------------");
+        System.out.println(tip);
+        printAiStatus();
+    }
+
+    private void toggleOutage() {
+        boolean available = aiProvider.toggle();
+        System.out.println("SIMULATED AI OUTAGE");
+        System.out.println("------------------------------------------------");
+        if (available) {
+            System.out.println("Outage is OFF. The simulated provider is reachable again.");
+        } else {
+            System.out.println("Outage is ON. The next AI request will fail and fall back");
+            System.out.println("to the curated offline bank. The lesson keeps going.");
+        }
+    }
+
+    private LearningResource chooseResource() {
+        List<LearningResource> resources = new ArrayList<>();
+        for (Course course : world.courses()) {
+            resources.addAll(course.resources());
+        }
+        if (resources.isEmpty()) {
+            System.out.println("No resources available.");
+            return null;
+        }
+
+        System.out.println("Resources:");
+        for (int i = 0; i < resources.size(); i++) {
+            LearningResource resource = resources.get(i);
+            System.out.printf("  %d) %-42s %2d min%n",
+                    i + 1, resource.title(), resource.estimatedMinutes());
+        }
+        int index = askIndex(resources.size());
+        return index < 0 ? null : resources.get(index);
+    }
+
+    private void printAiStatus() {
+        System.out.println();
+        if (ai.isDegraded()) {
+            System.out.println("[AI OFFLINE - using offline coach]");
+        } else {
+            System.out.println("[AI ONLINE - simulated provider]");
+        }
     }
 
     // ------------------------------------------------------------------- map
@@ -308,8 +423,10 @@ public final class ConsoleApp {
         if (index < 0) {
             return;
         }
-        Quiz quiz = quizzes.get(index);
+        runQuiz(quizzes.get(index));
+    }
 
+    private void runQuiz(Quiz quiz) {
         System.out.println();
         System.out.println(quiz.title());
         System.out.println("------------------------------------------------");

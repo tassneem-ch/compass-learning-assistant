@@ -224,6 +224,14 @@ package "com.compass.ai" {
   class SimulatedAIService
   class OfflineAIService
 
+  class ToggleableAIService {
+    - delegate : AIService
+    - available : boolean
+    + isAvailable() : boolean
+    + toggle() : boolean
+    + setAvailable(boolean) : void
+  }
+
   class ResilientAIService {
     - primary : AIService
     - fallback : AIService
@@ -253,7 +261,9 @@ MasteryRecord --> Confidence
 AIService <|.. SimulatedAIService
 AIService <|.. OfflineAIService
 AIService <|.. ResilientAIService
+AIService <|.. ToggleableAIService
 ResilientAIService o-- AIService : primary / fallback
+ToggleableAIService o-- AIService : delegate
 
 RecommendationStrategy <|.. WeakestConceptStrategy
 RecommendationStrategy <|.. PrerequisiteGapStrategy

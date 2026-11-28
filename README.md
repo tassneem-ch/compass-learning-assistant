@@ -36,9 +36,9 @@ java -cp out com.compass.App
 ```
 
 Uses the vendored JUnit 5 console launcher in `lib/` (no Maven, no network).
-66 tests cover scoring, mastery bounds, decay, unlock boundaries, study
-sessions, recommendation ordering and merging, what-if projection and AI
-fallback.
+89 tests cover scoring, mastery bounds, decay, unlock boundaries, study
+sessions, recommendation ordering and merging, what-if projection, generated
+questions and AI fallback.
 
 ## Current status
 
@@ -49,9 +49,9 @@ fallback.
 | 2 | Walking skeleton (runs, prints the knowledge map) | done |
 | 3 | Quiz flow, mastery updates, study sessions | done |
 | 4 | Recommendation strategies + receipts + what-if | done |
-| 5 | AI service, offline fallback, outage demo | next |
-| 6 | CLI polish + sample data | planned |
-| 7 | JUnit tests | core done (66 tests) |
+| 5 | AI service, offline fallback, outage demo | done |
+| 6 | CLI polish + sample data | next |
+| 7 | JUnit tests | core done (89 tests) |
 | 8 | Report + final UML | planned |
 
 ## Layout
@@ -65,7 +65,7 @@ src/main/java/com/compass/
   domain/quiz/             question hierarchy, quiz, attempt
   learning/                mastery engine, progress service
   recommendation/          strategies, receipts and what-if projection
-  ai/                      AI abstraction, simulated + offline + resilient
+  ai/                      AI abstraction: simulated, offline, outage toggle
   util/                    small helpers
 src/test/java/com/compass/ JUnit 5 tests
 lib/                       JUnit console launcher (vendored)

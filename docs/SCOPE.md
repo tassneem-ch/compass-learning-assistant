@@ -2,7 +2,7 @@
 
 **Course:** Object-Oriented Programming - Project 1, AI-Powered Personal Learning Assistant
 **Deadline:** 2026-12-01
-**Status:** Phase 4 complete (recommendation receipts and what-if projection; 66 tests green)
+**Status:** Phase 5 complete (simulated AI, offline fallback, outage demo; 89 tests green)
 
 ---
 
@@ -95,6 +95,7 @@ embeddings, no XP/level economy. These add risk without adding rubric points.
 | `SimulatedAIService` | deterministic template/keyword "AI" | polymorphism |
 | `OfflineAIService` | curated fallback bank | graceful degradation |
 | `ResilientAIService` | try primary, fall back, expose degraded state | decorator |
+| `ToggleableAIService` | switch a provider off to rehearse an outage | decorator, testability |
 
 **Testability decisions:** `Clock` and a seeded `Random` are injected, so decay
 and generated questions are deterministic in tests.
@@ -137,6 +138,16 @@ a goal-blocking prerequisite. The what-if projection reuses the same
 `MasteryEngine` formula and never mutates the student, so the promise and the
 real update cannot drift apart.
 
+**AI layer.** The app only knows the `AIService` interface. `SimulatedAIService`
+turns resource prose into cloze and true/false items with a seeded `Random`,
+and extracts a short summary by word frequency. `OfflineAIService` is a
+hand-written bank that never throws. `ToggleableAIService` throws
+`AIServiceException` when switched off, and `ResilientAIService` catches it and
+falls back, exposing `isDegraded()` so the console can print
+`[AI OFFLINE - using offline coach]`. The generated questions are real
+`Question` objects, so they can be graded and move mastery exactly like the
+seeded quizzes.
+
 ---
 
 ## 5. Build order
@@ -148,9 +159,9 @@ real update cannot drift apart.
 | 2 | Walking skeleton | app compiles, runs, prints the map | done |
 | 3 | Core mechanics | a quiz changes the map correctly | done |
 | 4 | Intelligence | next-best-step is believable and explains itself | done |
-| 5 | AI layer | outage scenario works on demand | next |
-| 6 | CLI polish | output looks intentional | planned |
-| 7 | Tests | quiz, progress, recommendation areas covered | core done (66) |
+| 5 | AI layer | outage scenario works on demand | done |
+| 6 | CLI polish | output looks intentional | next |
+| 7 | Tests | quiz, progress, recommendation areas covered | core done (89) |
 | 8 | UML + report | every rubric line has evidence | planned |
 | 9 | Rehearse | three scenarios run cold, no notes | planned |
 

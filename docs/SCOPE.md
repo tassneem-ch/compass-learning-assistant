@@ -160,10 +160,10 @@ seeded quizzes.
 | 3 | Core mechanics | a quiz changes the map correctly | done |
 | 4 | Intelligence | next-best-step is believable and explains itself | done |
 | 5 | AI layer | outage scenario works on demand | done |
-| 6 | CLI polish | output looks intentional | next |
-| 7 | Tests | quiz, progress, recommendation areas covered | core done (89) |
-| 8 | UML + report | every rubric line has evidence | planned |
-| 9 | Rehearse | three scenarios run cold, no notes | planned |
+| 6 | CLI polish | output looks intentional | done |
+| 7 | Tests | quiz, progress, recommendation areas covered | done (89) |
+| 8 | UML + report | every rubric line has evidence | done |
+| 9 | Rehearse | three scenarios run cold, no notes | next |
 
 ---
 
@@ -182,11 +182,11 @@ seeded quizzes.
 
 ## 7. Definition of done
 
-- [ ] Three scenarios run from a clean start.
-- [ ] Tests cover scoring, mastery bounds/decay, unlock boundaries,
+- [x] Three scenarios run from a clean start.
+- [x] Tests cover scoring, mastery bounds/decay, unlock boundaries,
       recommendation ordering, and AI fallback.
-- [ ] UML matches the final code (regenerate from the `.puml`).
-- [ ] Report explains: the mastery model, strategy trade-offs, how to add a
+- [x] UML matches the final code (regenerate from the `.puml`).
+- [x] Report explains: the mastery model, strategy trade-offs, how to add a
       question type, and how to plug in a real AI provider.
-- [ ] No `TODO` left in shipped code paths.
-- [ ] Every class has one clear responsibility; no god class.
+- [x] No `TODO` left in shipped code paths.
+- [x] Every class has one clear responsibility; no god class.

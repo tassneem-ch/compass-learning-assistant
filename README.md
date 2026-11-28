@@ -6,6 +6,7 @@ concepts whose mastery grows with practice and decays with time, then
 recommends the single best next study step and explains why.
 
 > The full design rationale is in `docs/SCOPE.md`.
+> The short report is `docs/REPORT.md`.
 > The UML source is `docs/class-diagram.puml`.
 
 ## Requirements
@@ -50,8 +51,10 @@ questions and AI fallback.
 | 3 | Quiz flow, mastery updates, study sessions | done |
 | 4 | Recommendation strategies + receipts + what-if | done |
 | 5 | AI service, offline fallback, outage demo | done |
-| 6 | CLI polish + sample data | next |
-| 7 | JUnit tests | core done (89 tests) |
+| 6 | CLI polish + sample data | done |
+| 7 | JUnit tests | done (89 tests) |
+| 8 | Report + final UML | done |
+| 9 | Rehearse the three scenarios | next |
 | 8 | Report + final UML | planned |
 
 ## Layout
@@ -69,7 +72,7 @@ src/main/java/com/compass/
   util/                    small helpers
 src/test/java/com/compass/ JUnit 5 tests
 lib/                       JUnit console launcher (vendored)
-docs/                      scope document and PlantUML diagram
+docs/                      scope, report and PlantUML diagram
 scripts/                   build, run and test scripts
 ```
 

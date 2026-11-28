@@ -32,7 +32,8 @@ No data persists between runs, so every scenario starts from the same seeded wor
 1. Choose `1` (Knowledge map). `SQL Joins` and `Indexing` show
    `review due (was 63%)` and `review due (was 34%)`.
 2. Choose `5` (Next best step). `ReviewDueStrategy` explains the relative
-   decay and the days since practice, and ranks it against untouched concepts.
+   decay and the days since practice, and the decayed concepts compete with
+   untouched ones in the merged ranking.
 
 ---
 

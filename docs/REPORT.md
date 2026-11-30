@@ -2,8 +2,8 @@
 
 **Course:** Object-Oriented Programming - Project 1, AI-Powered Personal Learning Assistant
 **Project:** Compass, a concept-map study coach
-**Team size:** 3-4 students
-**Date:** 2026-11-28
+**Team:** Tasnim Cherif, Mohamed Amine Saidi
+**Date:** 2026-12-01
 
 ---
 

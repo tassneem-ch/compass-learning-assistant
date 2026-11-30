@@ -79,10 +79,27 @@ are covered by table-driven tests with fixed inputs.
 
 ## 3. Object-oriented design
 
-The UML class diagram in `docs/class-diagram.png` (source:
-`docs/class-diagram.puml`) matches the final code and is organised into eight
-packages: `domain`, `domain.quiz`, `learning`, `recommendation`, `ai`, `data`,
-`cli` and `util`, with `App` as the entry point.
+The UML class diagram below (source: `class-diagram.puml`, rendered to PNG and
+SVG) matches the final code and is organised into eight packages: `domain`,
+`domain.quiz`, `learning`, `recommendation`, `ai`, `data`, `cli` and `util`,
+with `App` as the entry point.
+
+Reading it in three zones: on the left, `domain` - students, mastery records and
+the concept graph. In the middle, `learning` and `recommendation` - the formulas
+and the ranking. On the right, `ai` - one `AIService` interface with four
+implementations, two of which are decorators.
+
+![UML class diagram - Compass](class-diagram.png)
+
+The diagram uses five UML relationship types, each with a distinct meaning:
+
+| Arrow | Relationship | Example |
+|-------|--------------|---------|
+| solid line, hollow triangle | **Generalization** (inheritance) | `Question` to `MultipleChoiceQuestion` |
+| dashed line, hollow triangle | **Realization** (implements) | `AIService` to `SimulatedAIService` |
+| filled diamond | **Composition** (owned, shared lifetime) | `Student` to `LearningProfile` |
+| hollow diamond | **Aggregation** (shared, outlives owner) | `Course` to `Quiz` |
+| dashed arrow | **Dependency** (uses, does not hold) | `Quiz` to `QuizAttempt` |
 
 ### Encapsulation
 

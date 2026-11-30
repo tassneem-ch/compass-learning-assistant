@@ -23,10 +23,11 @@
   }
   .slide.active{display:flex}
   h1{font-size:3.2rem;margin:0 0 .3em;letter-spacing:-.02em}
-  h2{font-size:2.3rem;margin:0 0 .6em;letter-spacing:-.02em}
+  h2{font-size:2.2rem;margin:0 0 .6em;letter-spacing:-.02em}
   h2 .num{color:var(--accent);font-weight:600;margin-right:.4em}
-  p{font-size:1.25rem;max-width:60ch}
-  .lead{font-size:1.5rem;color:var(--muted)}
+  h2 .req{font-size:.95rem;color:var(--accent2);font-weight:600;vertical-align:middle;margin-left:.6em}
+  p{font-size:1.2rem;max-width:62ch}
+  .lead{font-size:1.4rem;color:var(--muted)}
   .accent{color:var(--accent)}
   .ok{color:var(--ok)}
   .muted{color:var(--muted)}
@@ -38,21 +39,20 @@
     background:var(--panel); border:1px solid var(--line);
     border-radius:12px; padding:1rem 1.1rem; min-width:0;
   }
-  .card h3{margin:0 0 .5em;font-size:1.15rem;color:var(--accent)}
+  .card h3{margin:0 0 .5em;font-size:1.1rem;color:var(--accent)}
   .card p{font-size:1rem;margin:0;color:var(--muted)}
   pre{
     background:#020617; border:1px solid var(--line); border-radius:10px;
-    padding:.7rem .9rem; font:14px/1.45 Consolas,"Cascadia Mono",monospace;
+    padding:.7rem .9rem; font:13.5px/1.45 Consolas,"Cascadia Mono",monospace;
     overflow:auto; margin:.5rem 0 0; color:#cbd5e1;
   }
   code{font-family:Consolas,"Cascadia Mono",monospace;color:#e2e8f0}
-  table{border-collapse:collapse;width:100%;font-size:1.05rem}
-  th,td{border-bottom:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
-  th{color:var(--accent);font-size:.95rem;text-transform:uppercase;letter-spacing:.05em}
-  ul{font-size:1.15rem;line-height:1.55;max-width:62ch}
-  .keys{
-    display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0;
-  }
+  table{border-collapse:collapse;width:100%;font-size:1.02rem}
+  th,td{border-bottom:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+  th{color:var(--accent);font-size:.9rem;text-transform:uppercase;letter-spacing:.05em}
+  td code{font-size:.95rem}
+  ul{font-size:1.1rem;line-height:1.55;max-width:62ch}
+  .keys{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}
   .key{
     background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;
     border-radius:8px;padding:.35rem .7rem;font:600 1.05rem Consolas,monospace;
@@ -71,13 +71,11 @@
   #notes{
     position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;
     background:#020617;border-top:2px solid var(--accent);padding:1rem 7vw;
-    display:none;font-size:1.02rem;line-height:1.55;color:#cbd5e1;
+    display:none;font-size:1rem;line-height:1.55;color:#cbd5e1;
   }
   #notes.show{display:block}
   #notes strong{color:var(--accent)}
-  .hint{
-    position:fixed;left:1.2rem;bottom:.9rem;font-size:.85rem;color:var(--muted);
-  }
+  .hint{position:fixed;left:1.2rem;bottom:.9rem;font-size:.85rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -110,109 +108,234 @@
 
 <!-- 3 -->
 <section class="slide">
-  <h2><span class="num">2</span>Architecture and UML</h2>
+  <h2><span class="num">2</span>Architecture: eight packages, no god class</h2>
   <div class="grid g3">
-    <div class="card"><h3>domain</h3><p>Student, Course, resources, goal, concept graph - state and invariants</p></div>
-    <div class="card"><h3>learning</h3><p>MasteryEngine updates, ProgressService queries - the formulas</p></div>
-    <div class="card"><h3>recommendation</h3><p>ranking strategies, merged receipts, what-if projection</p></div>
+    <div class="card"><h3>domain</h3><p>Student, Course, goal, ConceptGraph - state and invariants</p></div>
+    <div class="card"><h3>domain.quiz</h3><p>the abstract <code>Question</code> and its two subclasses</p></div>
+    <div class="card"><h3>learning</h3><p><code>MasteryEngine</code> updates, <code>ProgressService</code> queries - the formulas</p></div>
+    <div class="card"><h3>recommendation</h3><p>3 ranking strategies, merged receipts, what-if projection</p></div>
     <div class="card"><h3>ai</h3><p>one interface, four implementations, two decorators</p></div>
-    <div class="card"><h3>cli</h3><p>formats and delegates - holds no rules</p></div>
-    <div class="card"><h3>data / util</h3><p>seeded sample world, small rendering helpers</p></div>
+    <div class="card"><h3>data / cli / util</h3><p>seeded sample world, formatting only, two helpers</p></div>
   </div>
-  <p class="small muted" style="margin-top:1rem">Generated from
-  <code>docs/class-diagram.puml</code> and regenerated after every structural change.</p>
-</section>
-
-<!-- 3b -->
-<section class="slide">
-  <h2><span class="num">2</span>UML class diagram</h2>
-  <div style="display:flex;justify-content:center;align-items:center;flex:1;min-height:0">
-    <img src="class-diagram.png" alt="Compass UML class diagram"
-         style="max-width:100%;max-height:62vh;border:1px solid var(--line);border-radius:10px;background:#fff;padding:.4rem">
-  </div>
-  <p class="small muted" style="text-align:center;margin-top:.6rem">
-  Domain on the left &middot; learning and recommendation in the middle &middot;
-  the <code>AIService</code> abstraction on the right</p>
+  <p class="small muted" style="margin-top:1rem"><code>cli</code> holds no rules -
+  it only formats and delegates. Each package can be understood and tested on
+  its own: <b class="accent">no god class</b>.</p>
 </section>
 
 <!-- 4 -->
 <section class="slide">
-  <h2><span class="num">3</span>Encapsulation &amp; abstraction</h2>
-  <div class="grid g2">
+  <h2><span class="num">3</span>UML class diagram</h2>
+  <div style="display:flex;justify-content:center;align-items:center;flex:1;min-height:0">
+    <img src="class-diagram.png" alt="Compass UML class diagram"
+         style="max-width:100%;max-height:60vh;border:1px solid var(--line);border-radius:10px;background:#fff;padding:.4rem">
+  </div>
+  <p class="small muted" style="text-align:center;margin-top:.6rem">
+  Left: <code>domain</code> &middot; middle: <code>learning</code> and
+  <code>recommendation</code> &middot; right: the <code>AIService</code> abstraction
+  with four implementations</p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2><span class="num">4</span>Class relationships: the five arrows <span class="req">rubric</span></h2>
+  <table>
+    <tr><th>UML arrow</th><th>Means</th><th>Example from our code</th></tr>
+    <tr><td><code>A &#9656; B</code> solid, hollow triangle</td><td><b>Generalization</b> - inheritance</td><td><code>Question</code> to <code>MultipleChoiceQuestion</code></td></tr>
+    <tr><td><code>A - - &#9656; B</code> dashed, hollow triangle</td><td><b>Realization</b> - implements</td><td><code>AIService</code> to <code>SimulatedAIService</code></td></tr>
+    <tr><td><code>&#9670;</code> filled diamond</td><td><b>Composition</b> - owned, shared lifetime</td><td><code>Student</code> to <code>LearningProfile</code></td></tr>
+    <tr><td><code>&#9671;</code> hollow diamond</td><td><b>Aggregation</b> - shared, outlives</td><td><code>Course</code> to <code>Quiz</code></td></tr>
+    <tr><td><code>- - &gt;</code> dashed arrow</td><td><b>Dependency</b> - uses, does not hold</td><td><code>Quiz</code> to <code>QuizAttempt</code></td></tr>
+  </table>
+  <p class="small muted" style="margin-top:.8rem">Choosing the right arrow is the
+  design decision: composition means a profile cannot be shared between two
+  students; aggregation means a quiz can be reused in two courses.</p>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2><span class="num">5</span>Encapsulation</h2>
+  <div class="grid g3">
     <div class="card">
-      <h3>Encapsulation - no public fields</h3>
+      <h3>Private state</h3>
       <pre>private final Map&lt;String, MasteryRecord&gt; records;
 
 public Map&lt;String, MasteryRecord&gt; records() {
     return Collections.unmodifiableMap(records);
 }</pre>
-      <p style="margin-top:.7rem"><code>MasteryRecord</code> clamps to <code>[0,1]</code> on
-      every write; <code>Student</code> has no setters.</p>
+      <p style="margin-top:.6rem">Read-only view - callers can never write.</p>
     </div>
     <div class="card">
-      <h3>Abstraction - one contract</h3>
-      <pre>public abstract boolean isCorrect(String answer);
-public abstract String correctAnswer();
-public abstract String render(int number);</pre>
-      <p style="margin-top:.7rem"><code>Quiz</code> grades without ever knowing
-      which kind of question it holds.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 5 -->
-<section class="slide">
-  <h2><span class="num">4</span>Inheritance, interfaces, polymorphism</h2>
-  <div class="grid g2">
-    <div class="card">
-      <h3>Inheritance - graded through the base type</h3>
-      <pre>Question &lt;|-- MultipleChoiceQuestion
-Question &lt;|-- TrueFalseQuestion</pre>
-      <p style="margin-top:.7rem">Each subclass owns only how an answer is
-      interpreted; identity, prompt, concept and difficulty stay in the base.</p>
+      <h3>Invariant at the source</h3>
+      <pre>MasteryRecord {
+    this.mastery = clamp(mastery, 0, 1);
+}</pre>
+      <p style="margin-top:.6rem">Clamped on <b>every</b> write, so no caller can push it out of range.</p>
     </div>
     <div class="card">
-      <h3>Interfaces - 3 strategies, 4 AI providers</h3>
-      <pre>RecommendationStrategy
-  WeakestConcept / PrerequisiteGap / ReviewDue
-
-AIService
-  Simulated / Offline / Resilient / Toggleable</pre>
-      <p style="margin-top:.7rem">The console holds <code>AIService</code>, so it
-      cannot tell which provider answered.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 6 -->
-<section class="slide">
-  <h2><span class="num">5</span>Composition and focused classes</h2>
-  <div class="grid g2">
-    <div class="card">
-      <h3>Composition - objects own objects</h3>
-      <pre>Student      *-- LearningProfile
-Course       o-- LearningResource, Quiz
-ResilientAIService o-- AIService (primary / fallback)</pre>
-      <p style="margin-top:.7rem">Wired through constructors with null-checks;
-      no class reaches into another's internals.</p>
-    </div>
-    <div class="card">
-      <h3>Separation of responsibilities</h3>
-      <p style="color:var(--muted)"><code>MasteryEngine</code> updates &middot;
-      <code>ProgressService</code> queries &middot;
-      <code>WhatIfProjector</code> simulates without mutating &middot;
-      <code>ConsoleApp</code> formats.<br><br>
-      Records for immutable values: <code>LearningResource</code>,
-      <code>Recommendation</code>, <code>Reason</code>, <code>Projection</code>.
-      Enums for <code>Confidence</code>, <code>ResourceType</code>,
-      <code>ReasonKind</code>.</p>
+      <h3>No setters</h3>
+      <pre>class Student {
+    private final String id;
+    private final String name;
+    private final LearningProfile profile;
+    // getters only
+}</pre>
+      <p style="margin-top:.6rem">State changes only through behaviour.</p>
     </div>
   </div>
 </section>
 
 <!-- 7 -->
 <section class="slide">
-  <h2><span class="num">6</span>Demo - map, recommendation, quiz</h2>
+  <h2><span class="num">6</span>Abstraction</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>One contract for every question</h3>
+      <pre>public abstract class Question {
+    private final String id;
+    private final String prompt;
+    private final String conceptId;
+    private final int difficulty;
+
+    public abstract boolean isCorrect(String answer);
+    public abstract String correctAnswer();
+    public abstract String render(int number);
+}</pre>
+    </div>
+    <div class="card">
+      <h3>The caller never asks what kind</h3>
+      <pre>public QuizAttempt grade(Map&lt;String,String&gt; answers,
+                         Confidence confidence, Instant now) {
+    for (Question q : questions) {
+        boolean ok = q.isCorrect(answers.get(q.id()));
+        // ...
+    }
+}</pre>
+      <p style="margin-top:.7rem"><code>Quiz</code> grades a list of
+      <code>Question</code> without ever knowing which kind it holds. Complexity
+      hidden behind one small contract.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2><span class="num">7</span>Inheritance</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Base class owns what is shared</h3>
+      <pre>abstract class Question
+  id, prompt, conceptId, difficulty
+  isCorrect()  abstract
+  correctAnswer()  abstract
+  render()  abstract</pre>
+    </div>
+    <div class="card">
+      <h3>MultipleChoiceQuestion</h3>
+      <pre>extends Question {
+    List&lt;String&gt; options;
+    int correctIndex;
+
+    isCorrect(a) {
+        return options.get(idx(a)) == correctIndex;
+    }
+}</pre>
+      <p style="margin-top:.6rem">Knows only option indexes.</p>
+    </div>
+    <div class="card">
+      <h3>TrueFalseQuestion</h3>
+      <pre>extends Question {
+    boolean correctValue;
+
+    isCorrect(a) {
+        return parse(a) == correctValue;
+    }
+}</pre>
+      <p style="margin-top:.6rem">Knows only a boolean. Nothing duplicated.</p>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:.9rem">Adding a third type later =
+  <b class="accent">one new class</b>, not another <code>if</code>-chain.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2><span class="num">8</span>Interfaces and polymorphism</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>RecommendationStrategy - 3 implementations</h3>
+      <pre>interface RecommendationStrategy {
+    String name();
+    List&lt;Recommendation&gt; recommend(
+        RecommendationContext ctx);
+}
+
+WeakestConceptStrategy
+PrerequisiteGapStrategy
+ReviewDueStrategy</pre>
+      <p style="margin-top:.7rem"><code>RecommendationService</code> runs
+      whichever list it is handed and merges the results. A fourth strategy =
+      one class + one registration line.</p>
+    </div>
+    <div class="card">
+      <h3>AIService - 4 implementations</h3>
+      <pre>interface AIService {
+    List&lt;Question&gt; generateQuestions(...);
+    String summarize(...);
+    String coachInsight(...);
+}
+
+SimulatedAIService   OfflineAIService
+ResilientAIService   ToggleableAIService  (decorators)</pre>
+      <p style="margin-top:.7rem">The console holds the <b>interface</b>, so it
+      cannot tell whether an answer came from the simulated provider or the
+      offline bank. Same call, different path at runtime.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2><span class="num">9</span>Composition</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Student *-- LearningProfile</h3>
+      <pre>class Student {
+    private final LearningProfile profile;
+
+    Student(String id, String name,
+            LearningProfile profile) {
+        this.profile = requireNonNull(profile);
+    }
+}</pre>
+      <p style="margin-top:.6rem">Owned - delete the student, the profile goes.</p>
+    </div>
+    <div class="card">
+      <h3>Course o-- resources, quizzes</h3>
+      <pre>class Course {
+    private final List&lt;LearningResource&gt; resources;
+    private final List&lt;Quiz&gt; quizzes;
+
+    Course addResource(LearningResource r) { ... }
+    Course addQuiz(Quiz q) { ... }
+}</pre>
+      <p style="margin-top:.6rem">A course <em>has</em> them; a quiz can be reused elsewhere.</p>
+    </div>
+    <div class="card">
+      <h3>ResilientAIService o-- AIService</h3>
+      <pre>class ResilientAIService implements AIService {
+    private final AIService primary;
+    private final AIService fallback;
+}</pre>
+      <p style="margin-top:.6rem">Wired through the constructor - it does not know <em>how</em> the primary fails, only that it holds one.</p>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:.9rem">All wiring goes through
+  constructors with null-checks - no class reaches into another's internals.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2><span class="num">10</span>Demo - map, recommendation, quiz, decay</h2>
   <div class="keys">
     <span class="key">1</span><span class="key">5</span>
     <span class="key">3</span><span class="key">1</span>
@@ -221,25 +344,15 @@ ResilientAIService o-- AIService (primary / fallback)</pre>
     <span class="key">5</span>
   </div>
   <div class="grid g3">
-    <div class="card"><h3>Map</h3><p>SQL Joins <b>48%</b> WEAK / review due<br>Subqueries LOCKED (needs 60%)</p></div>
-    <div class="card"><h3>Receipt</h3><p>Close prerequisite gap &mdash; blocking Subqueries, part of your goal, decayed from 63%<br><span class="accent">48% &rarr; 79%, unlocks Subqueries</span></p></div>
-    <div class="card"><h3>After the quiz</h3><p class="ok">SQL Joins 48% &rarr; 94%<br>Unlocked: Subqueries</p><p>Recommendation changes, because the model changed.</p></div>
+    <div class="card"><h3>1. The map</h3><p>SQL Joins <b>48%</b> WEAK / review due<br>Subqueries LOCKED (needs 60%)<br>Indexing <b>was 34%</b> &rarr; 23%</p></div>
+    <div class="card"><h3>2. The receipt</h3><p>Close prerequisite gap &mdash; blocking Subqueries, part of your goal, decayed from 63%<br><span class="accent">48% &rarr; 79%, unlocks Subqueries</span></p></div>
+    <div class="card"><h3>3. After the quiz</h3><p class="ok">SQL Joins 48% &rarr; 94%<br>Unlocked: Subqueries</p><p>Recommendation changes, because the model changed.</p></div>
   </div>
 </section>
 
-<!-- 8 -->
+<!-- 12 -->
 <section class="slide">
-  <h2><span class="num">7</span>Demo - decay and review</h2>
-  <div class="keys"><span class="key">1</span><span class="key">5</span></div>
-  <div class="grid g2">
-    <div class="card"><h3>The map remembers</h3><p>SQL Joins <b>was 63%</b> &rarr; now 48%<br>Indexing <b>was 34%</b> &rarr; now 23%<br>Java Collections <b>was 55%</b> &rarr; now 41%</p></div>
-    <div class="card"><h3>Not a feature - a formula</h3><p>True half-life decay of <b>21 days</b>:<br><code>m &times; 0.5^(days / 21)</code><br><br>Recommendation ranks by <em>relative</em> decay, so a big fall outranks a small one.</p></div>
-  </div>
-</section>
-
-<!-- 9 -->
-<section class="slide">
-  <h2><span class="num">8</span>Demo - AI unavailable <span class="muted" style="font-size:1.1rem">required</span></h2>
+  <h2><span class="num">11</span>Demo - AI unavailable <span class="req">required</span></h2>
   <div class="keys">
     <span class="key">7</span><span class="key">6</span><span class="key">2</span>
     <span class="key">2</span><span class="key">b</span><span class="key">true</span>
@@ -252,9 +365,9 @@ ResilientAIService o-- AIService (primary / fallback)</pre>
   </div>
 </section>
 
-<!-- 10 -->
+<!-- 13 -->
 <section class="slide">
-  <h2><span class="num">9</span>Tests and extensibility</h2>
+  <h2><span class="num">12</span>Tests and extensibility</h2>
   <div class="grid g2">
     <div class="card">
       <h3>89 tests, 13 classes, all green</h3>
@@ -278,12 +391,12 @@ ResilientAIService o-- AIService (primary / fallback)</pre>
   </div>
 </section>
 
-<!-- 11 -->
+<!-- 14 -->
 <section class="slide">
-  <h2><span class="num">10</span>Deliverables</h2>
+  <h2><span class="num">13</span>Deliverables</h2>
   <div class="grid g2">
     <div class="card"><h3>What we submit</h3>
-      <p style="color:var(--muted)">UML class diagram (PNG, SVG, PlantUML source)<br>
+      <p style="color:var(--muted)">UML class diagram (PNG + PlantUML source)<br>
       Full Java application - 8 packages<br>
       89 tests + raw test output<br>
       Short report with design decisions</p></div>
@@ -299,25 +412,27 @@ ResilientAIService o-- AIService (primary / fallback)</pre>
 </section>
 
 <div class="bar" id="bar"></div>
-<div class="foot" id="foot">1 / 11</div>
+<div class="foot" id="foot">1 / 14</div>
 <div class="hint">&larr; &rarr; navigate &middot; N notes &middot; F fullscreen</div>
 <div id="notes"></div>
 
 <script>
   const slides = Array.from(document.querySelectorAll('.slide'));
   const notes = [
-    "Good morning. Our project is <strong>Compass</strong>, a study coach that answers the two questions most learning apps cannot: what do you actually still know, and what is the single best thing to do next. Everything Compass does comes from one model - a prerequisite graph of concepts whose mastery grows with practice and decays with time. In ten minutes I will show you that model, how it demonstrates every OOP concept from the brief, and three live scenarios including the AI outage. (0:00-0:40)",
-    "The brief asked for an AI-powered learning assistant. Instead of bolting features on, we built one model and derived everything from it. Progress is average mastery; unlocking is a threshold rule over prerequisites; review is decay since the last practice; the recommendation is lowest effective mastery weighted by what it unlocks; the what-if projection is one simulated practice. Because every number on screen comes from the same model, the app never has to invent a reason - the reasons you will see <em>are</em> the model's own fields. (0:40-1:30)",
-    "The design is split by responsibility, not by feature: domain owns state, learning owns the formulas, recommendation owns ranking, ai owns the provider abstraction, and cli only formats - it holds no rules. Notice there is no class that does everything. (1:30-2:00)",
-    "Here is the class diagram, generated from PlantUML, and it matches the code - we regenerate it after every structural change. Two details to notice on it: the Question hierarchy on the left, and the AIService interface on the right with four implementations, two of which are decorators. (2:00-2:40)",
-    "<strong>Encapsulation.</strong> No field is public. LearningProfile keeps its map private and returns an unmodifiable view; MasteryRecord clamps to [0,1] on every write; Student has no setters. <strong>Abstraction.</strong> Question declares the three things every question must answer and owns the shared identity, prompt, concept and difficulty. (2:40-3:40)",
-    "<strong>Inheritance.</strong> MultipleChoiceQuestion and TrueFalseQuestion extend Question; each implements only the grading hook. <strong>Interfaces and polymorphism.</strong> RecommendationStrategy has three implementations and the service runs whichever list it is handed - adding a fourth is one class and one line. AIService has four; the console holds the interface, so it cannot tell whether an answer came from the simulated provider or the offline bank. (3:40-4:20)",
-    "<strong>Composition.</strong> A student has a profile, a course has resources and quizzes, the resilient AI service has a primary and a fallback - all wired through constructors with null-checks. <strong>Focused classes.</strong> MasteryEngine updates, ProgressService queries, WhatIfProjector simulates without mutating, ConsoleApp only formats. There is no god class. (4:20-5:00)",
-    "Now the live application. This is the knowledge map - the model rendered. SQL Joins at 48%, weak and review due; Subqueries locked because it needs SQL Joins at 60%. Option five gives the recommendation with a receipt: close the prerequisite gap, blocking Subqueries and Query Optimization, part of your goal, decayed from 63% - and a projection to 79% which unlocks Subqueries. I take the joins quiz, answer all three correctly with high confidence: 48% to 94%, Subqueries unlocks. Ask again and the recommendation has changed, because the model changed. (5:00-6:30)",
-    "The second scenario is decay. Three concepts were practised days ago and the map marks them review due: SQL Joins was 63%, now 48%; Indexing was 34%, now 23%. This is not a separate feature - it is the forgetting curve in the model, a 21-day half-life. The recommendation explains the decay in relative terms and the days since practice, so a concept that fell a lot outranks one that barely moved. (6:30-7:20)",
-    "This is the scenario the brief explicitly requires: the AI service must fail gracefully. I switch the outage on - the menu reads offline. I ask for generated practice questions; the simulated provider throws AIServiceException, ResilientAIService catches it and falls back to a hand-written offline bank, and the screen prints AI OFFLINE - using offline coach. Crucially the lesson does not stop: three questions still appear, they grade, and they move mastery exactly like any other quiz, because they are the same Question objects. The console only knows the interface, so the outage required zero changes elsewhere. Switch it back on and the simulated provider answers again. (7:20-8:40)",
-    "Eighty-nine tests across thirteen classes, all green: quiz scoring, mastery bounds, half-life decay, unlock boundaries including the exact threshold, recommendation ordering and merging, the what-if projection, generated questions and the AI fallback. Two things make them reliable - Clock and the random seed are injected - and we assert edge cases deliberately: empty text, non-positive counts, unknown concepts, blank answers that must be wrong but never throw. Extensibility: extend Question, implement RecommendationStrategy, or implement AIService and wrap it in ResilientAIService. Nothing else changes. (8:40-9:30)",
-    "To close: we submit the UML diagram generated from source, the application covering every core requirement, the three required scenarios, eighty-nine tests, and a short report explaining the design and how to add another AI provider or question type. The one idea we would ask you to remember: one model - a prerequisite graph with decaying mastery - and everything else is derived from it, including the explanation. Thank you; we are happy to take questions. (9:30-10:00)"
+    "Good morning. Our project is <strong>Compass</strong>, a study coach that answers the two questions most learning apps cannot: what do you actually still know, and what is the single best thing to do next. Everything Compass does comes from one model - a prerequisite graph of concepts whose mastery grows with practice and decays with time. In ten minutes I will show you that model, the object-oriented design behind it, and three live scenarios including the AI outage. (0:00-0:35)",
+    "The brief asked for an AI-powered learning assistant. Instead of bolting features on, we built one model and derived everything from it. Progress is average mastery; unlocking is a threshold rule over prerequisites; review is decay since your last practice; the recommendation is lowest effective mastery weighted by what it unlocks; the projection is one simulated answer. Because every number on screen comes from the same model, the app never has to invent a reason - the reasons you will see <em>are</em> the model's own fields. (0:35-1:10)",
+    "Here is how the code is organised: eight packages, each with one responsibility. domain owns state - students, courses, goals and the concept graph. domain.quiz owns the question hierarchy. learning owns the formulas: how a quiz changes mastery and how time decays it. recommendation owns ranking, ai owns the provider abstraction, data seeds the sample world, cli only formats and delegates - it holds no rules - and util has two small helpers. The thing to notice: there is <strong>no god class</strong>. Each package can be understood and tested on its own, which is exactly why MasteryEngine can update while ProgressService queries without either knowing how the other is wired. (1:10-2:00)",
+    "This is the class diagram, generated from PlantUML, and it matches the code - we regenerate it after every structural change, so it is never stale. Read it in three zones: on the left, the domain package with students, mastery records and the concept graph; in the middle, learning and recommendation - the formulas and the ranking; on the right, the ai package, one interface with four implementations, two of which are decorators. Two details to point at: the Question hierarchy at the bottom left, and the AIService box at the top right. (2:00-2:50)",
+    "Now the part an OOP course cares about most: <strong>the relationships</strong>. The diagram uses exactly five UML arrow types, and each one means something different. <strong>Generalization</strong> - the solid line with a hollow triangle - is inheritance: Question to MultipleChoiceQuestion. <strong>Realization</strong> - dashed, same triangle - is an interface being implemented: AIService to its four providers. <strong>Composition</strong> - the filled diamond - means ownership with a shared lifetime: a Student owns its LearningProfile, delete the student and the profile goes with it. <strong>Aggregation</strong> - the hollow diamond - is weaker: a Course has quizzes, but a quiz survives the course. <strong>Dependency</strong> - the dashed arrow - is uses-but-does-not-hold: Quiz creates a QuizAttempt and does not keep it. (2:50-3:45)",
+    "<strong>Encapsulation</strong> first. No field in this project is public. LearningProfile keeps its map of mastery records private and hands back an unmodifiable view - callers can read, never write. MasteryRecord clamps mastery into zero-to-one on every write, so no caller can push it out of range. And a Student has no setters at all: state only changes through behaviour. That is encapsulation doing real work - the invariant is enforced where the data lives, not in every caller. (3:45-4:25)",
+    "<strong>Abstraction.</strong> Question is an abstract class. It declares the three things every question must answer - isCorrect, correctAnswer, render - and it owns everything shared: identity, prompt, concept and difficulty. Everything above it works against that contract. Quiz.grade() walks a list of Question objects and never once asks what kind they are. The complexity is hidden behind one small contract. (4:25-5:00)",
+    "<strong>Inheritance.</strong> MultipleChoiceQuestion and TrueFalseQuestion both extend Question. Each implements only the grading hook - the multiple-choice class knows about option indexes, the true/false class knows about a boolean. Nothing else is duplicated: identity, rendering and concept tagging all stay in the base. And because Quiz grades through the base type, adding a third question type later means one new class, not another if-chain. (5:00-5:40)",
+    "<strong>Interfaces and polymorphism</strong> - this is where the design earns its marks. RecommendationStrategy has three implementations: weakest concept, prerequisite gap, review due. RecommendationService runs whichever list it is handed and merges the results; adding a fourth strategy is one class and one registration line. AIService has four implementations. The console holds the interface, so it genuinely cannot tell whether an answer came from the simulated provider or the offline bank. That is polymorphism doing real work, not decoration: the same call takes a different path at runtime, and nothing above it changes. (5:40-6:25)",
+    "<strong>Composition</strong>, the last of the six. Objects own objects: a Student has a LearningProfile, a Course has resources and quizzes, and ResilientAIService has a primary and a fallback provider. Everything is wired through constructors with null-checks - no class reaches into another's internals, and you swap a dependency by passing a different one. It is also how the decorators work: ResilientAIService does not know how the primary fails, only that it holds one. (6:25-7:05)",
+    "Three scenarios, one and a half minutes. First: the map <em>is</em> the model rendered. SQL Joins at forty-eight percent, weak and review due; Subqueries locked because it needs SQL Joins at sixty. Option five gives the recommendation with a receipt: close the prerequisite gap, blocking Subqueries and Query Optimization, part of your goal, decayed from sixty-three percent - and a projection to seventy-nine, which unlocks Subqueries. Now I take the joins quiz, three correct with high confidence: forty-eight to ninety-four, and Subqueries unlocks. Ask again and the recommendation has changed, because the model changed. And the decay is right there on the same screen - Indexing was thirty-four, now twenty-three. (7:05-8:00)",
+    "The scenario the brief explicitly requires: the AI service must fail gracefully. I switch the outage on - the menu reads offline. I ask the coach to generate practice questions; the simulated provider throws AIServiceException, ResilientAIService catches it and falls back to a hand-written offline bank, and the screen prints <strong>AI OFFLINE - using offline coach</strong>. The lesson does not stop: three questions still appear, still grade, still move mastery - because they are the same Question objects. The console only knows the interface, so the outage required zero changes anywhere else. Toggle back, and the simulated provider answers again, marked online. (8:00-8:50)",
+    "Eighty-nine tests across thirteen classes, all green - covering quiz scoring, mastery bounds, the half-life decay, unlock boundaries at exactly the threshold, recommendation merging, and the AI fallback. They are reliable because the Clock and the random seed are injected, so time and randomness are fixed values. Extensibility: a new question type means extending Question; a new strategy means implementing RecommendationStrategy; a real AI means implementing AIService and wrapping it in ResilientAIService. Nothing else changes. (8:50-9:25)",
+    "To close, here is what we are submitting: the UML diagram generated from source, the application covering every core requirement, the three required scenarios, eighty-nine tests, and a short report explaining the design decisions and how to add another AI provider or question type. The one idea to remember: one model - a prerequisite graph with decaying mastery - and everything else, including the explanation, is derived from it. Thank you; we are happy to take questions. (9:25-10:00)"
   ];
   let i = 0;
   const foot = document.getElementById('foot');
@@ -329,7 +444,7 @@ ResilientAIService o-- AIService (primary / fallback)</pre>
     slides.forEach((s, k) => s.classList.toggle('active', k === i));
     foot.textContent = (i + 1) + ' / ' + slides.length;
     bar.style.width = ((i + 1) / slides.length * 100) + '%';
-    notesEl.innerHTML = '<strong>Speaker notes</strong> &nbsp; ' + notes[i];
+    notesEl.innerHTML = '<strong>Speaker notes</strong> &nbsp; ' + (notes[i] || 'MISSING NOTE');
   }
 
   document.addEventListener('keydown', e => {
